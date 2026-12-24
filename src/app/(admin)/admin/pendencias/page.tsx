@@ -25,7 +25,7 @@ export default function PendingPage({ searchParams }: PageProps<"/admin/pendenci
       <PageHeader
         breadcrumb={["Administração"]}
         title="Pendências do catálogo"
-        description="O que falta completar: produtos sem imagem, sem review ou sem nível indicado, e peças que só existem dentro de kits."
+        description="O que falta completar: produtos sem imagem, sem review, sem nível indicado ou sem preço, preços desatualizados e peças que só existem dentro de kits."
       />
       <Suspense fallback={<WorkspaceSkeleton />}>
         <PendingWorkspace searchParams={searchParams} />
@@ -72,14 +72,14 @@ async function PendingListLoader({ tab, page }: { tab: PendingTab; page: number 
     );
   }
 
-  return <PendingList tab={tab.key} itemLabel={tab.kind === "product" ? "Produto" : "Peça"} data={result.data} />;
+  return <PendingList tab={tab.key} itemLabel={tab.kind === "component" ? "Peça" : "Produto"} data={result.data} />;
 }
 
 function WorkspaceSkeleton() {
   return (
     <div role="status" aria-label="Carregando as pendências">
-      <div className="mt-6 grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
-        {Array.from({ length: 4 }, (_, index) => (
+      <div className="mt-6 grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-[86px] rounded-xl" />
         ))}
       </div>

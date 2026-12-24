@@ -11,7 +11,7 @@ type PendingTabsProps = {
 /** Abas das pendências, cada uma com a quantidade de itens. */
 export function PendingTabs({ active, counts }: PendingTabsProps) {
   return (
-    <nav aria-label="Tipos de pendência" className="mt-6 grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
+    <nav aria-label="Tipos de pendência" className="mt-6 grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
       {PENDING_TABS.map((tab) => {
         const selected = tab.key === active;
         const count = counts[tab.key];

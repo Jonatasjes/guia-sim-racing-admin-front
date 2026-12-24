@@ -46,7 +46,7 @@ export function DeleteProductButton({ id, name }: { id: string; name: string }) 
         }
       >
         <p>
-          Os componentes e as compatibilidades continuam no catálogo. Se o produto estiver na planilha, a próxima importação
+          Os componentes e as compatibilidades continuam no catálogo, mas os anúncios e o histórico de preços do produto são apagados. Se o produto estiver na planilha, a próxima importação
           vai criá-lo de novo.
         </p>
         {errors.length > 0 && (

@@ -28,5 +28,6 @@ export { SelectedFile } from "./selected-file";
 export { StatTile } from "./stat-tile";
 export { StatePanel } from "./state-panel";
 export { TableSkeleton } from "./table-skeleton";
+export { TextField, fieldClassName } from "./text-field";
 export { ThemeToggle } from "./theme-toggle";
 export { YouTubeEmbed } from "./youtube-embed";

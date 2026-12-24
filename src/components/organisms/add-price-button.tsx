@@ -1,0 +1,140 @@
+"use client";
+
+import { useId, useState, useTransition, type FormEvent } from "react";
+
+import { addPrice } from "@/actions/add-price";
+import { Button, Checkbox } from "@/components/atoms";
+import { Dialog, ErrorAlert, TextField } from "@/components/molecules";
+import { parsePrice, toDay } from "@/lib/prices/format";
+
+type AddPriceButtonProps = { listingId: string; sellerName: string };
+
+/** "Lançar preço" com o diálogo para digitar o preço visto na loja. */
+export function AddPriceButton(props: AddPriceButtonProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="secondary" aria-label={`Lançar preço de ${props.sellerName}`} onClick={() => setOpen(true)}>
+        Lançar preço
+      </Button>
+      {open && <AddPriceDialog {...props} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function AddPriceDialog({ listingId, sellerName, onClose }: AddPriceButtonProps & { onClose: () => void }) {
+  const formId = useId();
+  const [today] = useState(() => toDay(new Date()));
+  const [cash, setCash] = useState("");
+  const [installment, setInstallment] = useState("");
+  const [count, setCount] = useState("");
+  const [shipping, setShipping] = useState("");
+  const [inStock, setInStock] = useState(true);
+  const [day, setDay] = useState(today);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [saving, startSaving] = useTransition();
+
+  const values = { cash: parsePrice(cash), installment: parsePrice(installment), shipping: parsePrice(shipping) };
+  const invalid = (text: string, value: number | null) => (text.trim() && value === null ? "Use um valor como 4.299,90." : null);
+  const cashError = invalid(cash, values.cash) ?? (values.cash === 0 ? "O preço deve ser maior que zero." : null);
+  const installmentError = invalid(installment, values.installment);
+  const shippingError = invalid(shipping, values.shipping);
+  const incomplete = Boolean(installment.trim()) !== Boolean(count.trim());
+
+  const valid = Boolean(values.cash) && !installmentError && !shippingError && !incomplete && day !== "" && day <= today;
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!valid || values.cash === null) return;
+    const cashPrice = values.cash;
+
+    startSaving(async () => {
+      const result = await addPrice(listingId, {
+        cashPrice,
+        installmentPrice: values.installment,
+        installmentCount: count.trim() ? Number(count) : null,
+        shippingPrice: values.shipping,
+        inStock,
+        // Hoje vale a hora atual; num dia passado, meio-dia de Brasília.
+        collectedAt: day === today ? null : `${day}T12:00:00-03:00`,
+      });
+      if (result.status === "error") setErrors(result.errors);
+      else onClose();
+    });
+  }
+
+  return (
+    <Dialog
+      open
+      size="lg"
+      title="Lançar preço"
+      subtitle={sellerName}
+      onClose={() => !saving && onClose()}
+      actions={
+        <>
+          <Button variant="secondary" disabled={saving} onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form={formId} disabled={saving || !valid}>
+            {saving ? "Salvando…" : "Salvar preço"}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={submit} className="grid grid-cols-2 gap-3.5 pt-2 text-foreground max-sm:grid-cols-1">
+        <TextField
+          label="Preço à vista (R$)"
+          hint="PIX ou boleto. É o que entra no melhor preço e na média."
+          className="col-span-full"
+          inputMode="decimal"
+          placeholder="4.299,90"
+          autoFocus
+          value={cash}
+          onChange={(event) => setCash(event.target.value)}
+          error={cashError}
+        />
+        <TextField
+          label="Total parcelado (R$, opcional)"
+          inputMode="decimal"
+          value={installment}
+          onChange={(event) => setInstallment(event.target.value)}
+          error={installmentError}
+        />
+        <TextField
+          label="Número de parcelas"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={99}
+          step={1}
+          value={count}
+          onChange={(event) => setCount(event.target.value)}
+          error={incomplete ? "Preencha o total e as parcelas juntos." : null}
+        />
+        <TextField
+          label="Frete (R$, opcional)"
+          hint="0 é frete grátis. Vazio é não informado."
+          inputMode="decimal"
+          value={shipping}
+          onChange={(event) => setShipping(event.target.value)}
+          error={shippingError}
+        />
+        <TextField
+          label="Data do preço"
+          type="date"
+          max={today}
+          value={day}
+          onChange={(event) => setDay(event.target.value)}
+          error={day > today ? "A data não pode estar no futuro." : null}
+        />
+        <Checkbox label="Em estoque" className="col-span-full" checked={inStock} onChange={(event) => setInStock(event.target.checked)} />
+        {errors.length > 0 && (
+          <div className="col-span-full">
+            <ErrorAlert title="Não foi possível salvar o preço" messages={errors} />
+          </div>
+        )}
+      </form>
+    </Dialog>
+  );
+}

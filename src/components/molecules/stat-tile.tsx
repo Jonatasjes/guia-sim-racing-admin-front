@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 
 type StatTileProps = {
   label: string;
-  value: number;
+  /** Número (formatado aqui) ou um texto curto já pronto (ex.: um preço ou "Há 2 dias"). */
+  value: number | string;
   icon: ReactNode;
   /** Linha de apoio embaixo do número. */
   hint?: string;
@@ -22,7 +23,7 @@ export function StatTile({ label, value, icon, hint, href, tone = "default" }: S
         {label}
       </p>
       <p className={`mt-2 text-3xl font-[650] tabular-nums tracking-[-0.045em] ${tone === "warn" ? "text-warn" : ""}`}>
-        {value.toLocaleString("pt-BR")}
+        {typeof value === "number" ? value.toLocaleString("pt-BR") : value}
       </p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </>

@@ -4,217 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/comparisons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lista todas as comparações para o admin, incluindo rascunhos e pendentes. */
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    /** @description Só as comparações que têm esse produto. */
-                    productId?: string;
-                };
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseComparisonSummaryJsonResponseListPaginatedJson"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Cria uma comparação entre dois ou mais produtos do mesmo tipo. */
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["RequestComparisonJson"];
-                    "text/json": components["schemas"]["RequestComparisonJson"];
-                    "application/*+json": components["schemas"]["RequestComparisonJson"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseComparisonJson"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/comparisons/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Busca uma comparação pelo id para edição no admin, publicada ou não. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseComparisonJson"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-            };
-        };
-        /** Substitui todos os dados da comparação. Sem slug, o atual é mantido. */
-        put: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["RequestComparisonJson"];
-                    "text/json": components["schemas"]["RequestComparisonJson"];
-                    "application/*+json": components["schemas"]["RequestComparisonJson"];
-                };
-            };
-            responses: {
-                /** @description No Content */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Exclui a comparação. Os produtos continuam existindo. */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description No Content */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/catalog/import": {
         parameters: {
             query?: never;
@@ -224,7 +13,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Importa a planilha do catálogo (.xlsx) e cadastra ou atualiza componentes, produtos, composição dos produtos e compatibilidades, usando o SKU como chave. */
+        /**
+         * Importa a planilha do catálogo (.xlsx) e cadastra ou atualiza componentes, produtos,
+         *     composição dos produtos e compatibilidades, usando o SKU como chave.
+         * @description A planilha precisa ter as abas WheelBases, SteeringWheels, Pedals, Shifters, Handbrakes,
+         *     Accessories, Products, ProductComponents e Compatibility, com os cabeçalhos na linha 1.
+         *     A importação é tudo ou nada: se alguma linha tiver erro, nada é salvo e a resposta lista
+         *     todos os erros com aba, linha e campo. O review (texto e vídeo) não faz parte da planilha:
+         *     as colunas ReviewContent e YoutubeUrl, se existirem, são ignoradas.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -253,7 +50,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseImportCatalogJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseImportCatalogJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseImportCatalogJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseImportCatalogJson"];
                     };
                 };
                 /** @description Bad Request */
@@ -262,7 +61,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
@@ -273,18 +74,935 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/products": {
+    "/api/v1/catalog/export": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Lista os produtos em ordem alfabética, de forma paginada. */
+        /**
+         * Exporta o catálogo inteiro (.xlsx) no mesmo formato da importação: as mesmas abas, os mesmos
+         *     cabeçalhos e os valores em português, incluindo a coluna opcional ImageUrls.
+         * @description Dá para editar a planilha exportada e importar de volta. Importar sem mudar nada deixa o
+         *     catálogo igual. O review (texto e vídeo) não faz parte da planilha: é editado só pelo admin.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; ver=1.0": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumo do catálogo para o painel inicial: totais de produtos, componentes e
+         *     compatibilidades, produtos por tipo e por marca, quantos estão sem imagem e a data da
+         *     última importação.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseCatalogSummaryJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseCatalogSummaryJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseCatalogSummaryJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista todas as comparações para o admin, da alterada mais recentemente para a mais antiga.
+         * @description Inclui rascunhos e pendentes (isPending). A paginação segue as mesmas regras da listagem de produtos.
+         */
         get: {
             parameters: {
                 query?: {
+                    /** @description Página atual, começando em 1. */
                     page?: number;
+                    /** @description Quantidade de comparações por página (máximo 100). */
+                    pageSize?: number;
+                    /** @description Só as comparações que têm esse produto. */
+                    productId?: string;
+                };
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComparisonSummaryJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComparisonSummaryJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComparisonSummaryJsonResponseListPaginatedJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Cria uma comparação entre dois ou mais produtos do mesmo tipo.
+         * @description A ordem de productIds é a ordem de exibição. Sem slug, ele é gerado a partir do título. O texto
+         *     (content) só é obrigatório para publicar.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestComparisonJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestComparisonJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestComparisonJson"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComparisonJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComparisonJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComparisonJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comparisons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Busca uma comparação pelo id para edição no admin, publicada ou não. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id da comparação. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComparisonJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComparisonJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComparisonJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        /**
+         * Substitui todos os dados da comparação, incluindo a lista de produtos.
+         * @description Campos opcionais não enviados ficam vazios, e sem status a comparação volta a ser rascunho. A
+         *     exceção é o slug: sem ele, o atual é mantido, para não quebrar links já divulgados.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id da comparação. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestComparisonJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestComparisonJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestComparisonJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Exclui a comparação. Os produtos continuam existindo. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id da comparação. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comparisons/slug/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Busca uma comparação pelo slug para a página dela no site, com a ficha de cada produto.
+         * @description Rascunhos e comparações pendentes (menos de 2 produtos ou tipos diferentes) respondem 404.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Endereço da comparação (ex.: r5-vs-r9). */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComparisonPageJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComparisonPageJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComparisonPageJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista os componentes (as peças: bases, volantes, pedais...) de forma paginada, por tipo,
+         *     marca e modelo.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página atual, começando em 1. */
+                    page?: number;
+                    /** @description Quantidade de componentes por página (máximo 100). */
+                    pageSize?: number;
+                    Search?: string;
+                    ComponentType?: components["schemas"]["ComponentType"];
+                    HasImages?: boolean;
+                    OnlyInKits?: boolean;
+                };
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/components/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * O componente com a ficha do tipo, as imagens, as compatibilidades em que aparece e os
+         *     produtos (avulsos e kits) que o contêm.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do componente. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComponentDetailJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComponentDetailJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComponentDetailJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/components/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adiciona imagens ao componente (a peça: base, volante, pedal...).
+         * @description As imagens entram no fim da lista, na ordem enviada; a primeira é a principal. Links que o
+         *     componente já tem são ignorados, e o limite é de 20 imagens. Todo produto que contém o
+         *     componente e não tem imagem própria passa a usar essas imagens. Se a aba do componente
+         *     na planilha tiver a coluna ImageUrls, a próxima importação substitui a lista pela da planilha.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do componente. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestAddImagesJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestAddImagesJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestAddImagesJson"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseImagesJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseImagesJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseImagesJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Substitui os dados do anúncio. O produto e o histórico de preços não mudam.
+         * @description Não há exclusão: com isActive false, o anúncio sai do melhor preço e da média, e o histórico
+         *     continua guardado.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do anúncio. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestListingJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestListingJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestListingJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acrescenta um preço ao histórico do anúncio.
+         * @description Vale para o lançamento à mão e para a coleta automática. O preço atual é o de collectedAt mais
+         *     recente, então dá para lançar preços antigos sem mudar o atual.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do anúncio. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestPriceJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestPriceJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestPriceJson"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponsePriceJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponsePriceJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponsePriceJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/confirm-price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirma que o preço atual do anúncio está certo, para ele deixar de ser suspeito.
+         * @description O preço passa a contar no melhor preço e na média. A confirmação continua valendo nas próximas
+         *     coletas enquanto o preço for o mesmo.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do anúncio. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/collection-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registra que a coleta do anúncio falhou (uso da coleta automática).
+         * @description O anúncio fica desatualizado até receber um novo preço.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do anúncio. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestCollectionErrorJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestCollectionErrorJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestCollectionErrorJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prices/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Totais de preços para os cartões do admin. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponsePriceSummaryJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponsePriceSummaryJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponsePriceSummaryJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista os produtos em ordem alfabética, com melhor preço, média e avisos.
+         * @description Traz também os produtos sem anúncio. Filtros diferentes se somam (E), e a paginação segue as
+         *     mesmas regras da listagem de produtos.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    Search?: string;
+                    ProductType?: components["schemas"]["ProductType"];
+                    SellerId?: string;
+                    HasPrice?: boolean;
+                    HasOutdated?: boolean;
+                    HasSuspicious?: boolean;
+                    /** @description Página atual, começando em 1. */
+                    page?: number;
+                    /** @description Quantidade de produtos por página (máximo 100). */
                     pageSize?: number;
                 };
                 header?: {
@@ -302,7 +1020,71 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductPricingJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductPricingJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductPricingJsonResponseListPaginatedJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista os produtos em ordem alfabética, de forma paginada.
+         * @description Valores fora do intervalo não geram erro: página menor que 1 vira 1, quantidade menor
+         *     que 1 vira 10 e quantidade acima de 100 vira 100. A resposta informa a página e a
+         *     quantidade usadas, além do total de produtos.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página atual, começando em 1. */
+                    page?: number;
+                    /** @description Quantidade de produtos por página (máximo 100). */
+                    pageSize?: number;
+                };
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
                     };
                 };
             };
@@ -324,11 +1106,18 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Filtra os produtos, em ordem alfabética e de forma paginada. */
+        /**
+         * Filtra os produtos, em ordem alfabética e de forma paginada.
+         * @description Filtros não enviados (ou listas vazias) não restringem o resultado. Filtros diferentes
+         *     se somam (E); dentro de uma lista, vale qualquer valor (OU). A paginação segue as mesmas
+         *     regras da listagem. Se compatibleWithProductId não existir, a resposta é 404.
+         */
         post: {
             parameters: {
                 query?: {
+                    /** @description Página atual, começando em 1. */
                     page?: number;
+                    /** @description Quantidade de produtos por página (máximo 100). */
                     pageSize?: number;
                 };
                 header?: {
@@ -340,7 +1129,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["RequestFilterProductJson"];
+                    "application/json; ver=1.0": components["schemas"]["RequestFilterProductJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestFilterProductJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestFilterProductJson"];
                 };
             };
             responses: {
@@ -350,7 +1141,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
                     };
                 };
                 /** @description Bad Request */
@@ -359,7 +1152,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
                 /** @description Not Found */
@@ -368,7 +1163,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
@@ -386,7 +1183,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Busca um produto pelo id, com tudo o que se relaciona a ele. */
+        /**
+         * Busca um produto pelo id, com tudo o que se relaciona a ele.
+         * @description Traz os dados do produto, os componentes que vêm nele (cada um com os detalhes do seu
+         *     tipo: base, volante, pedal, câmbio, freio de mão ou acessório) e as compatibilidades
+         *     de cada componente.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -395,6 +1197,7 @@ export interface paths {
                     "Accept-Language"?: string;
                 };
                 path: {
+                    /** @description Id do produto. */
                     id: string;
                 };
                 cookie?: never;
@@ -407,7 +1210,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseProductJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductJson"];
                     };
                 };
                 /** @description Not Found */
@@ -416,14 +1221,23 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
         };
         put?: never;
         post?: never;
-        /** Exclui o produto. */
+        /**
+         * Exclui o produto.
+         * @description Remove o produto e a ligação dele com os componentes. Os componentes e as compatibilidades
+         *     continuam existindo, porque podem fazer parte de outros produtos. O produto também sai das
+         *     comparações, e a que ficar com menos de 2 produtos deixa de aparecer no site. Os anúncios e o
+         *     histórico de preços dele são apagados. Se o produto ainda estiver na planilha do catálogo, a próxima
+         *     importação cria ele de novo, sem os preços.
+         */
         delete: {
             parameters: {
                 query?: never;
@@ -432,6 +1246,7 @@ export interface paths {
                     "Accept-Language"?: string;
                 };
                 path: {
+                    /** @description Id do produto. */
                     id: string;
                 };
                 cookie?: never;
@@ -451,11 +1266,260 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista as comparações publicadas em que o produto aparece, para a página dele no site.
+         * @description Da alterada mais recentemente para a mais antiga. Rascunhos e comparações pendentes (menos de
+         *     2 produtos ou tipos diferentes) não entram. O texto completo vem na busca da comparação pelo slug.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do produto. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseComparisonSummaryJson"][];
+                        "application/json; ver=1.0": components["schemas"]["ResponseComparisonSummaryJson"][];
+                        "text/json; ver=1.0": components["schemas"]["ResponseComparisonSummaryJson"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preços do produto: melhor preço, média e todos os anúncios, inclusive os inativos. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do produto. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductPricesJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductPricesJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductPricesJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/prices/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Histórico de preços do produto para o gráfico, separado por anúncio. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Quantos dias para trás (máximo 730). */
+                    days?: number;
+                };
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do produto. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponsePriceHistoryJson"][];
+                        "application/json; ver=1.0": components["schemas"]["ResponsePriceHistoryJson"][];
+                        "text/json; ver=1.0": components["schemas"]["ResponsePriceHistoryJson"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cadastra um anúncio do produto numa loja, ainda sem preço.
+         * @description O preço é lançado depois, em listings/{id}/prices.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do produto. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestListingJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestListingJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestListingJson"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseListingJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseListingJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseListingJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -470,7 +1534,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Adiciona imagens próprias ao produto. */
+        /**
+         * Adiciona imagens próprias ao produto (ex.: foto do kit montado).
+         * @description Só é preciso quando o produto tem foto própria: sem ela, o produto usa as imagens dos
+         *     componentes. As imagens entram no fim da lista, na ordem enviada; a primeira é a principal.
+         *     Links que o produto já tem são ignorados, e o limite é de 20 imagens. Se a aba Products
+         *     tiver a coluna ImageUrls (ou ImageUrl), a próxima importação substitui a lista pela da planilha.
+         *     A resposta traz só as imagens próprias do produto.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -479,13 +1550,16 @@ export interface paths {
                     "Accept-Language"?: string;
                 };
                 path: {
+                    /** @description Id do produto. */
                     id: string;
                 };
                 cookie?: never;
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["RequestAddImagesJson"];
+                    "application/json; ver=1.0": components["schemas"]["RequestAddImagesJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestAddImagesJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestAddImagesJson"];
                 };
             };
             responses: {
@@ -495,7 +1569,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseImagesJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseImagesJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseImagesJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseImagesJson"];
                     };
                 };
                 /** @description Bad Request */
@@ -504,7 +1580,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
                 /** @description Not Found */
@@ -513,256 +1591,13 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/components/{id}/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Adiciona imagens ao componente. */
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["RequestAddImagesJson"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseImagesJson"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/catalog/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Resumo do catálogo para o painel inicial. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ResponseCatalogSummaryJson"];
-                        "application/json": components["schemas"]["ResponseCatalogSummaryJson"];
-                        "text/json": components["schemas"]["ResponseCatalogSummaryJson"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/components": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lista os componentes. */
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    search?: string;
-                    componentType?: components["schemas"]["ComponentType"];
-                    hasImages?: boolean;
-                    onlyInKits?: boolean;
-                };
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
-                        "application/json": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
-                        "text/json": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/components/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** O componente com ficha, imagens, compatibilidades e produtos. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ResponseComponentDetailJson"];
-                        "application/json": components["schemas"]["ResponseComponentDetailJson"];
-                        "text/json": components["schemas"]["ResponseComponentDetailJson"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/catalog/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Exporta o catálogo inteiro (.xlsx) no formato da importação. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
-                    "Accept-Language"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -777,7 +1612,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Grava o link do vídeo de review do produto. Vazio remove. */
+        /**
+         * Grava o link do vídeo de review do produto no YouTube. Enviar vazio remove o vídeo.
+         * @description Aceita links do youtube.com e do youtu.be. A importação da planilha não altera o link.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -786,15 +1624,16 @@ export interface paths {
                     "Accept-Language"?: string;
                 };
                 path: {
+                    /** @description Id do produto. */
                     id: string;
                 };
                 cookie?: never;
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["RequestUpdateYoutubeUrlJson"];
-                    "text/json": components["schemas"]["RequestUpdateYoutubeUrlJson"];
-                    "application/*+json": components["schemas"]["RequestUpdateYoutubeUrlJson"];
+                    "application/json; ver=1.0": components["schemas"]["RequestUpdateYoutubeUrlJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestUpdateYoutubeUrlJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestUpdateYoutubeUrlJson"];
                 };
             };
             responses: {
@@ -811,9 +1650,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
                 /** @description Not Found */
@@ -822,9 +1661,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
@@ -844,7 +1683,12 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Grava o texto do review do produto (HTML). Vazio remove. */
+        /**
+         * Grava o texto do review do produto, em HTML (como sai do editor do admin). Enviar vazio
+         *     remove o texto.
+         * @description O site limpa o HTML antes de exibir, deixando só títulos, parágrafos, negrito, itálico,
+         *     listas, citações e links. A importação da planilha não altera o texto.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -853,15 +1697,16 @@ export interface paths {
                     "Accept-Language"?: string;
                 };
                 path: {
+                    /** @description Id do produto. */
                     id: string;
                 };
                 cookie?: never;
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["RequestUpdateReviewJson"];
-                    "text/json": components["schemas"]["RequestUpdateReviewJson"];
-                    "application/*+json": components["schemas"]["RequestUpdateReviewJson"];
+                    "application/json; ver=1.0": components["schemas"]["RequestUpdateReviewJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestUpdateReviewJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestUpdateReviewJson"];
                 };
             };
             responses: {
@@ -878,9 +1723,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
                 /** @description Not Found */
@@ -889,9 +1734,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
@@ -911,7 +1756,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Grava a visão geral do produto (texto simples). Vazio remove. */
+        /**
+         * Grava a visão geral do produto, em texto simples. Enviar vazio remove o texto.
+         * @description As quebras de linha são mantidas. A coluna Notes da aba Products é obrigatória na
+         *     planilha, então a próxima importação sempre substitui este texto pelo da planilha.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -920,15 +1769,16 @@ export interface paths {
                     "Accept-Language"?: string;
                 };
                 path: {
+                    /** @description Id do produto. */
                     id: string;
                 };
                 cookie?: never;
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["RequestUpdateProductNotesJson"];
-                    "text/json": components["schemas"]["RequestUpdateProductNotesJson"];
-                    "application/*+json": components["schemas"]["RequestUpdateProductNotesJson"];
+                    "application/json; ver=1.0": components["schemas"]["RequestUpdateProductNotesJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestUpdateProductNotesJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestUpdateProductNotesJson"];
                 };
             };
             responses: {
@@ -945,9 +1795,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
                 /** @description Not Found */
@@ -956,9 +1806,164 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ResponseErrorJson"];
-                        "application/json": components["schemas"]["ResponseErrorJson"];
-                        "text/json": components["schemas"]["ResponseErrorJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista todas as lojas em ordem alfabética, com a situação da coleta de cada uma. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSellerJson"][];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSellerJson"][];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSellerJson"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Cadastra uma loja. O nome não pode repetir, nem mudando só maiúsculas. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestSellerJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestSellerJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestSellerJson"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSellerJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSellerJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSellerJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Substitui os dados da loja.
+         * @description Não há exclusão: com isActive false, os anúncios da loja saem do melhor preço e da média, e o
+         *     histórico continua guardado.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id da loja. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestSellerJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestSellerJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestSellerJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
                     };
                 };
             };
@@ -974,51 +1979,32 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ResponseErrorJson: {
-            errors: string[];
-        };
-        ResponseImportCatalogJson: {
-            components: components["schemas"]["ResponseImportSummaryJson"];
-            products: components["schemas"]["ResponseImportSummaryJson"];
-            productComponents: components["schemas"]["ResponseImportSummaryJson"];
-            compatibilities: components["schemas"]["ResponseImportSummaryJson"];
-        };
-        ResponseImportSummaryJson: {
-            /** Format: int32 */
-            created: number;
-            /** Format: int32 */
-            updated: number;
-            /** Format: int32 */
-            removed: number;
-        };
         /** @enum {string} */
-        ProductType: "WheelBase" | "SteeringWheel" | "Pedal" | "Shifter" | "Handbrake" | "Accessory" | "Kit";
-        /** @enum {string} */
-        Platform: "Pc" | "Ps3" | "Ps4" | "Ps5" | "XboxOne" | "XboxSeries";
-        /** @enum {string} */
-        TargetLevel: "Beginner" | "EntryIntermediate" | "Intermediate" | "Advanced" | "Professional";
+        AccessoryType: "Adapter" | "ButtonBox" | "EmergencyStop" | "PedalPlate" | "Dashboard";
         /** @enum {string} */
         CatalogStatus: "Active" | "Discontinued";
         /** @enum {string} */
-        ConnectionType: "Usb" | "ViaWheelBase" | "Wireless" | "Bluetooth" | "ViaPedalSet";
-        /** @enum {string} */
-        ComponentType: "WheelBase" | "SteeringWheel" | "Pedal" | "Shifter" | "Handbrake" | "Accessory";
+        ComparisonStatus: "Draft" | "Published";
         /** @enum {string} */
         CompatibilityType: "WheelToBase" | "HubToBase" | "RimToHub" | "PedalToBase" | "PedalToPedal" | "ShifterToBase" | "HandbrakeToBase" | "AdapterToBase" | "AccessoryToBase";
         /** @enum {string} */
+        ComponentType: "WheelBase" | "SteeringWheel" | "Pedal" | "Shifter" | "Handbrake" | "Accessory";
+        /** @enum {string} */
         ConnectionMode: "Direct" | "ViaBase" | "Adapter" | "Usb";
         /** @enum {string} */
-        WheelBaseDriveType: "Gear" | "Belt" | "DirectDrive" | "Hybrid";
+        ConnectionType: "Usb" | "ViaWheelBase" | "Wireless" | "Bluetooth" | "ViaPedalSet";
         /** @enum {string} */
         CoolingType: "Passive" | "Active";
         /** @enum {string} */
-        MountType: "DeskClamp" | "Bottom" | "Front" | "Side";
-        /** @enum {string} */
-        SteeringWheelItemType: "Complete" | "RimOnly" | "HubOnly";
-        /** @enum {string} */
-        SteeringWheelShape: "Round" | "DShape" | "Formula" | "Butterfly";
-        /** @enum {string} */
         GripMaterial: "Leather" | "SyntheticLeather" | "Suede" | "Silicone" | "Rubber";
+        /** @enum {string} */
+        HandbrakeOrientation: "Vertical" | "Horizontal" | "VerticalAndHorizontal";
+        /** @enum {string} */
+        HandbrakeSensor: "Potentiometer" | "Hall" | "LoadCell";
+        /** @enum {string} */
+        ListingStatus: "Current" | "Suspicious" | "OutOfStock" | "Outdated" | "NoPrice" | "Inactive";
+        /** @enum {string} */
+        MountType: "DeskClamp" | "Bottom" | "Front" | "Side";
         /** @enum {string} */
         PaddleSensor: "Microswitch" | "Hall" | "Magnetic";
         /** @enum {string} */
@@ -1026,88 +2012,22 @@ export interface components {
         /** @enum {string} */
         PedalSensor: "Potentiometer" | "Hall" | "LoadCell";
         /** @enum {string} */
-        ShifterType: "HPattern" | "Sequential" | "HPatternAndSequential";
+        Platform: "Pc" | "Ps3" | "Ps4" | "Ps5" | "XboxOne" | "XboxSeries";
         /** @enum {string} */
-        ShifterSensor: "Potentiometer" | "Hall" | "Magnetic";
-        /** @enum {string} */
-        ShifterMechanism: "Spring" | "PlanetaryGear";
-        /** @enum {string} */
-        HandbrakeSensor: "Potentiometer" | "Hall" | "LoadCell";
-        /** @enum {string} */
-        HandbrakeOrientation: "Vertical" | "Horizontal" | "VerticalAndHorizontal";
-        /** @enum {string} */
-        AccessoryType: "Adapter" | "ButtonBox" | "EmergencyStop" | "PedalPlate" | "Dashboard";
-        /** @enum {string} */
-        ComparisonStatus: "Draft" | "Published";
+        ProductType: "WheelBase" | "SteeringWheel" | "Pedal" | "Shifter" | "Handbrake" | "Accessory" | "Kit";
+        RequestAddImagesJson: {
+            imageUrls?: string[] | null;
+        };
+        RequestCollectionErrorJson: {
+            message?: string | null;
+        };
         RequestComparisonJson: {
-            title?: string;
-            /** @description Vazio: ao criar, é gerado a partir do título; ao editar, o atual é mantido. */
+            title?: string | null;
             slug?: string | null;
             summary?: string | null;
-            /** @description Texto da comparação em HTML. Obrigatório para publicar. */
             content?: string | null;
             status?: components["schemas"]["ComparisonStatus"];
-            /** @description Produtos comparados, na ordem de exibição. */
-            productIds?: string[];
-        };
-        ResponseComparisonSummaryJson: {
-            /** Format: uuid */
-            id?: string;
-            slug?: string;
-            title?: string;
-            summary?: string | null;
-            status?: components["schemas"]["ComparisonStatus"];
-            /** @description true: ficou com menos de 2 produtos ou com tipos diferentes e não aparece no site até ser corrigida. */
-            isPending?: boolean;
-            /** Format: date-time */
-            updatedAt?: string;
-            products?: components["schemas"]["ResponseProductSummaryJson"][];
-        };
-        ResponseComparisonJson: {
-            /** Format: uuid */
-            id?: string;
-            slug?: string;
-            title?: string;
-            summary?: string | null;
-            status?: components["schemas"]["ComparisonStatus"];
-            /** @description true: ficou com menos de 2 produtos ou com tipos diferentes e não aparece no site até ser corrigida. */
-            isPending?: boolean;
-            /** Format: date-time */
-            updatedAt?: string;
-            products?: components["schemas"]["ResponseProductSummaryJson"][];
-            content?: string | null;
-        };
-        ResponseComparisonSummaryJsonResponseListPaginatedJson: {
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
-            /** Format: int32 */
-            totalCount?: number;
-            items?: components["schemas"]["ResponseComparisonSummaryJson"][];
-        };
-        ResponseProductSummaryJson: {
-            /** Format: uuid */
-            id?: string;
-            sku?: string;
-            name?: string;
-            brand?: string;
-            model?: string;
-            series?: string | null;
-            status?: components["schemas"]["CatalogStatus"];
-            productType?: components["schemas"]["ProductType"];
-            platforms?: components["schemas"]["Platform"][];
-            targetLevel?: components["schemas"]["TargetLevel"] | null;
-            imageUrl?: string | null;
-        };
-        ResponseProductSummaryJsonResponseListPaginatedJson: {
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
-            /** Format: int32 */
-            totalCount?: number;
-            items?: components["schemas"]["ResponseProductSummaryJson"][];
+            productIds?: string[] | null;
         };
         RequestFilterProductJson: {
             search?: string | null;
@@ -1130,155 +2050,61 @@ export interface components {
             hasReview?: boolean | null;
             hasTargetLevel?: boolean | null;
         };
-        ResponseComponentReferenceJson: {
+        RequestListingJson: {
             /** Format: uuid */
-            id?: string;
-            sku?: string;
-            componentType?: components["schemas"]["ComponentType"];
-            brand?: string;
-            model?: string;
-            series?: string | null;
-            mainImageUrl?: string | null;
-            /** Format: uuid */
-            productId?: string | null;
+            sellerId?: string;
+            url?: string | null;
+            sellerProductCode?: string | null;
+            isActive?: boolean;
         };
-        ResponseCompatibilityJson: {
-            /** Format: uuid */
-            id?: string;
-            compatibilityType?: components["schemas"]["CompatibilityType"];
-            connectionMode?: components["schemas"]["ConnectionMode"];
-            source?: components["schemas"]["ResponseComponentReferenceJson"];
-            target?: components["schemas"]["ResponseComponentReferenceJson"];
-            required?: components["schemas"]["ResponseComponentReferenceJson"] | null;
-            platforms?: components["schemas"]["Platform"][];
+        RequestPriceJson: {
+            /** Format: double */
+            cashPrice?: number;
+            /** Format: double */
+            installmentPrice?: number | null;
+            /** Format: int32 */
+            installmentCount?: number | null;
+            /** Format: double */
+            shippingPrice?: number | null;
+            inStock?: boolean;
+            /** Format: date-time */
+            collectedAt?: string | null;
+        };
+        RequestSellerJson: {
+            name?: string | null;
+            websiteUrl?: string | null;
+            isActive?: boolean;
+        };
+        RequestUpdateProductNotesJson: {
             notes?: string | null;
-            sourceReference?: string | null;
         };
-        ResponseWheelBaseDetailsJson: {
-            driveType?: components["schemas"]["WheelBaseDriveType"];
-            /** Format: double */
-            peakTorqueNm?: number;
-            /** Format: double */
-            holdingTorqueNm?: number | null;
-            /** Format: int32 */
-            maxRotationDeg?: number | null;
-            quickReleaseStandard?: string | null;
-            integratedSteeringWheel?: boolean;
-            powerSupplyIncluded?: boolean;
-            cooling?: components["schemas"]["CoolingType"] | null;
-            mountTypes?: components["schemas"]["MountType"][];
-            hasDisplay?: boolean;
+        RequestUpdateReviewJson: {
+            reviewContent?: string | null;
         };
-        ResponseSteeringWheelDetailsJson: {
-            itemType?: components["schemas"]["SteeringWheelItemType"];
-            shape?: components["schemas"]["SteeringWheelShape"] | null;
-            gripMaterial?: components["schemas"]["GripMaterial"] | null;
-            /** Format: int32 */
-            buttonCount?: number | null;
-            /** Format: int32 */
-            encoderCount?: number | null;
-            /** Format: int32 */
-            multiPositionSwitchCount?: number | null;
-            hasFunkySwitch?: boolean | null;
-            hasShiftPaddles?: boolean;
-            shiftPaddleSensor?: components["schemas"]["PaddleSensor"] | null;
-            hasClutchPaddles?: boolean | null;
-            hasDisplay?: boolean;
-            hasRevLights?: boolean | null;
-            quickReleaseStandard?: string | null;
-            /** Format: int32 */
-            diameterMm?: number | null;
-        };
-        ResponsePedalDetailsJson: {
-            composition?: components["schemas"]["PedalComposition"];
-            throttleSensor?: components["schemas"]["PedalSensor"] | null;
-            brakeSensor?: components["schemas"]["PedalSensor"] | null;
-            clutchSensor?: components["schemas"]["PedalSensor"] | null;
-            /** Format: double */
-            brakeMaxForceKg?: number | null;
-            /** Format: double */
-            loadCellCapacityKg?: number | null;
-            adjustableTravel?: boolean | null;
-            adjustableStiffness?: boolean | null;
-            hasVibration?: boolean | null;
-            invertible?: boolean | null;
-            hasBasePlate?: boolean | null;
-        };
-        ResponseShifterDetailsJson: {
-            shifterType?: components["schemas"]["ShifterType"];
-            hPatternGears?: string | null;
-            sensorType?: components["schemas"]["ShifterSensor"] | null;
-            mechanism?: components["schemas"]["ShifterMechanism"] | null;
-            combinedWith?: components["schemas"]["ResponseComponentReferenceJson"] | null;
-        };
-        ResponseHandbrakeDetailsJson: {
-            sensorType?: components["schemas"]["HandbrakeSensor"] | null;
-            orientation?: components["schemas"]["HandbrakeOrientation"] | null;
-            /** Format: double */
-            maxForceKg?: number | null;
-            adjustableTension?: boolean | null;
-            combinedWith?: components["schemas"]["ResponseComponentReferenceJson"] | null;
+        RequestUpdateYoutubeUrlJson: {
+            youtubeUrl?: string | null;
         };
         ResponseAccessoryDetailsJson: {
             accessoryType?: components["schemas"]["AccessoryType"];
         };
-        ResponseProductComponentJson: {
+        ResponseBestPriceJson: {
             /** Format: uuid */
-            id?: string;
+            listingId?: string;
             /** Format: uuid */
-            productId?: string | null;
-            sku?: string;
-            componentType?: components["schemas"]["ComponentType"];
-            brand?: string;
-            model?: string;
-            series?: string | null;
-            status?: components["schemas"]["CatalogStatus"];
-            /** Format: double */
-            weightKg?: number | null;
-            connections?: components["schemas"]["ConnectionType"][];
-            notes?: string | null;
-            mainImageUrl?: string | null;
-            imageUrls?: string[];
-            /** Format: int32 */
-            quantity?: number;
-            wheelBase?: components["schemas"]["ResponseWheelBaseDetailsJson"] | null;
-            steeringWheel?: components["schemas"]["ResponseSteeringWheelDetailsJson"] | null;
-            pedal?: components["schemas"]["ResponsePedalDetailsJson"] | null;
-            shifter?: components["schemas"]["ResponseShifterDetailsJson"] | null;
-            handbrake?: components["schemas"]["ResponseHandbrakeDetailsJson"] | null;
-            accessory?: components["schemas"]["ResponseAccessoryDetailsJson"] | null;
-            compatibilities?: components["schemas"]["ResponseCompatibilityJson"][];
-        };
-        ResponseProductJson: {
-            /** Format: uuid */
-            id?: string;
-            sku?: string;
-            name?: string;
-            brand?: string;
-            model?: string;
-            series?: string | null;
-            status?: components["schemas"]["CatalogStatus"];
-            productType?: components["schemas"]["ProductType"];
-            platforms?: components["schemas"]["Platform"][];
+            sellerId?: string;
+            sellerName?: string | null;
             url?: string | null;
-            mainImageUrl?: string | null;
-            imageUrls?: string[];
             /** Format: double */
-            weightKg?: number | null;
-            connections?: components["schemas"]["ConnectionType"][];
-            targetLevel?: components["schemas"]["TargetLevel"] | null;
-            levelNotes?: string | null;
-            notes?: string | null;
-            reviewContent?: string | null;
-            youtubeUrl?: string | null;
-            components?: components["schemas"]["ResponseProductComponentJson"][];
+            cashPrice?: number;
+            /** Format: double */
+            shippingPrice?: number | null;
+            /** Format: date-time */
+            collectedAt?: string;
         };
-        RequestAddImagesJson: {
-            imageUrls?: string[];
-        };
-        ResponseImagesJson: {
-            mainImageUrl?: string | null;
-            imageUrls?: string[];
+        ResponseBrandCountJson: {
+            brand?: string | null;
+            /** Format: int32 */
+            count?: number;
         };
         ResponseCatalogSummaryJson: {
             /** Format: int32 */
@@ -1289,67 +2115,146 @@ export interface components {
             totalCompatibilities?: number;
             /** Format: int32 */
             productsWithoutImages?: number;
-            productsByType?: components["schemas"]["ResponseProductTypeCountJson"][];
-            productsByBrand?: components["schemas"]["ResponseBrandCountJson"][];
+            productsByType?: components["schemas"]["ResponseProductTypeCountJson"][] | null;
+            productsByBrand?: components["schemas"]["ResponseBrandCountJson"][] | null;
             /** Format: date-time */
             lastImportAt?: string | null;
         };
-        ResponseProductTypeCountJson: {
-            productType?: components["schemas"]["ProductType"];
-            /** Format: int32 */
-            count?: number;
+        ResponseComparisonJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string | null;
+            title?: string | null;
+            summary?: string | null;
+            status?: components["schemas"]["ComparisonStatus"];
+            isPending?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseProductSummaryJson"][] | null;
+            content?: string | null;
         };
-        ResponseBrandCountJson: {
-            brand?: string;
+        ResponseComparisonPageJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string | null;
+            title?: string | null;
+            summary?: string | null;
+            content?: string | null;
+            productType?: components["schemas"]["ProductType"];
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseComparisonProductJson"][] | null;
+        };
+        ResponseComparisonProductJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string | null;
+            name?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            productType?: components["schemas"]["ProductType"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            targetLevel?: components["schemas"]["TargetLevel"];
+            imageUrl?: string | null;
+            /** Format: double */
+            weightKg?: number | null;
+            connections?: components["schemas"]["ConnectionType"][] | null;
+            levelNotes?: string | null;
+            components?: components["schemas"]["ResponseProductComponentJson"][] | null;
+        };
+        ResponseComparisonSummaryJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string | null;
+            title?: string | null;
+            summary?: string | null;
+            status?: components["schemas"]["ComparisonStatus"];
+            isPending?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseProductSummaryJson"][] | null;
+        };
+        ResponseComparisonSummaryJsonResponseListPaginatedJson: {
             /** Format: int32 */
-            count?: number;
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            items?: components["schemas"]["ResponseComparisonSummaryJson"][] | null;
+        };
+        ResponseCompatibilityJson: {
+            /** Format: uuid */
+            id?: string;
+            compatibilityType?: components["schemas"]["CompatibilityType"];
+            connectionMode?: components["schemas"]["ConnectionMode"];
+            source?: components["schemas"]["ResponseComponentReferenceJson"];
+            target?: components["schemas"]["ResponseComponentReferenceJson"];
+            required?: components["schemas"]["ResponseComponentReferenceJson"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            notes?: string | null;
+            sourceReference?: string | null;
         };
         ResponseComponentDetailJson: {
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
             productId?: string | null;
-            sku?: string;
+            sku?: string | null;
             componentType?: components["schemas"]["ComponentType"];
-            brand?: string;
-            model?: string;
+            brand?: string | null;
+            model?: string | null;
             series?: string | null;
             status?: components["schemas"]["CatalogStatus"];
             /** Format: double */
             weightKg?: number | null;
-            connections?: components["schemas"]["ConnectionType"][];
+            connections?: components["schemas"]["ConnectionType"][] | null;
             notes?: string | null;
             mainImageUrl?: string | null;
-            imageUrls?: string[];
-            wheelBase?: components["schemas"]["ResponseWheelBaseDetailsJson"] | null;
-            steeringWheel?: components["schemas"]["ResponseSteeringWheelDetailsJson"] | null;
-            pedal?: components["schemas"]["ResponsePedalDetailsJson"] | null;
-            shifter?: components["schemas"]["ResponseShifterDetailsJson"] | null;
-            handbrake?: components["schemas"]["ResponseHandbrakeDetailsJson"] | null;
-            accessory?: components["schemas"]["ResponseAccessoryDetailsJson"] | null;
-            compatibilities?: components["schemas"]["ResponseCompatibilityJson"][];
-            products?: components["schemas"]["ResponseComponentProductJson"][];
+            imageUrls?: string[] | null;
+            wheelBase?: components["schemas"]["ResponseWheelBaseDetailsJson"];
+            steeringWheel?: components["schemas"]["ResponseSteeringWheelDetailsJson"];
+            pedal?: components["schemas"]["ResponsePedalDetailsJson"];
+            shifter?: components["schemas"]["ResponseShifterDetailsJson"];
+            handbrake?: components["schemas"]["ResponseHandbrakeDetailsJson"];
+            accessory?: components["schemas"]["ResponseAccessoryDetailsJson"];
+            compatibilities?: components["schemas"]["ResponseCompatibilityJson"][] | null;
+            products?: components["schemas"]["ResponseComponentProductJson"][] | null;
         };
         ResponseComponentProductJson: {
             /** Format: uuid */
             id?: string;
-            sku?: string;
-            name?: string;
+            sku?: string | null;
+            name?: string | null;
             productType?: components["schemas"]["ProductType"];
             status?: components["schemas"]["CatalogStatus"];
             /** Format: int32 */
             quantity?: number;
             imageUrl?: string | null;
         };
+        ResponseComponentReferenceJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string | null;
+            componentType?: components["schemas"]["ComponentType"];
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            mainImageUrl?: string | null;
+            /** Format: uuid */
+            productId?: string | null;
+        };
         ResponseComponentSummaryJson: {
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
             productId?: string | null;
-            sku?: string;
+            sku?: string | null;
             componentType?: components["schemas"]["ComponentType"];
-            brand?: string;
-            model?: string;
+            brand?: string | null;
+            model?: string | null;
             series?: string | null;
             status?: components["schemas"]["CatalogStatus"];
             mainImageUrl?: string | null;
@@ -1367,17 +2272,290 @@ export interface components {
             pageSize?: number;
             /** Format: int32 */
             totalCount?: number;
-            items?: components["schemas"]["ResponseComponentSummaryJson"][];
+            items?: components["schemas"]["ResponseComponentSummaryJson"][] | null;
         };
-        RequestUpdateYoutubeUrlJson: {
-            youtubeUrl?: string | null;
+        ResponseErrorJson: {
+            readonly errors?: string[] | null;
         };
-        RequestUpdateReviewJson: {
-            reviewContent?: string | null;
+        ResponseHandbrakeDetailsJson: {
+            sensorType?: components["schemas"]["HandbrakeSensor"];
+            orientation?: components["schemas"]["HandbrakeOrientation"];
+            /** Format: double */
+            maxForceKg?: number | null;
+            adjustableTension?: boolean | null;
+            combinedWith?: components["schemas"]["ResponseComponentReferenceJson"];
         };
-        RequestUpdateProductNotesJson: {
+        ResponseImagesJson: {
+            mainImageUrl?: string | null;
+            imageUrls?: string[] | null;
+        };
+        ResponseImportCatalogJson: {
+            components?: components["schemas"]["ResponseImportSummaryJson"];
+            products?: components["schemas"]["ResponseImportSummaryJson"];
+            productComponents?: components["schemas"]["ResponseImportSummaryJson"];
+            compatibilities?: components["schemas"]["ResponseImportSummaryJson"];
+        };
+        ResponseImportSummaryJson: {
+            /** Format: int32 */
+            created?: number;
+            /** Format: int32 */
+            updated?: number;
+            /** Format: int32 */
+            removed?: number;
+        };
+        ResponseListingJson: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: uuid */
+            sellerId?: string;
+            sellerName?: string | null;
+            url?: string | null;
+            sellerProductCode?: string | null;
+            isActive?: boolean;
+            status?: components["schemas"]["ListingStatus"];
+            latestPrice?: components["schemas"]["ResponsePriceJson"];
+            lastError?: string | null;
+            /** Format: date-time */
+            lastErrorAt?: string | null;
+        };
+        ResponsePedalDetailsJson: {
+            composition?: components["schemas"]["PedalComposition"];
+            throttleSensor?: components["schemas"]["PedalSensor"];
+            brakeSensor?: components["schemas"]["PedalSensor"];
+            clutchSensor?: components["schemas"]["PedalSensor"];
+            /** Format: double */
+            brakeMaxForceKg?: number | null;
+            /** Format: double */
+            loadCellCapacityKg?: number | null;
+            adjustableTravel?: boolean | null;
+            adjustableStiffness?: boolean | null;
+            hasVibration?: boolean | null;
+            invertible?: boolean | null;
+            hasBasePlate?: boolean | null;
+        };
+        ResponsePriceHistoryJson: {
+            /** Format: uuid */
+            listingId?: string;
+            sellerName?: string | null;
+            isActive?: boolean;
+            prices?: components["schemas"]["ResponsePriceJson"][] | null;
+        };
+        ResponsePriceJson: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            collectedAt?: string;
+            /** Format: double */
+            cashPrice?: number;
+            /** Format: double */
+            installmentPrice?: number | null;
+            /** Format: int32 */
+            installmentCount?: number | null;
+            /** Format: double */
+            shippingPrice?: number | null;
+            inStock?: boolean;
+            isConfirmed?: boolean;
+        };
+        ResponsePriceSummaryJson: {
+            /** Format: int32 */
+            productsWithPrice?: number;
+            /** Format: int32 */
+            productsWithoutListings?: number;
+            /** Format: int32 */
+            outdatedListings?: number;
+            /** Format: int32 */
+            suspiciousListings?: number;
+            /** Format: date-time */
+            lastCollectedAt?: string | null;
+        };
+        ResponseProductComponentJson: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            productId?: string | null;
+            sku?: string | null;
+            componentType?: components["schemas"]["ComponentType"];
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            /** Format: double */
+            weightKg?: number | null;
+            connections?: components["schemas"]["ConnectionType"][] | null;
             notes?: string | null;
+            mainImageUrl?: string | null;
+            imageUrls?: string[] | null;
+            wheelBase?: components["schemas"]["ResponseWheelBaseDetailsJson"];
+            steeringWheel?: components["schemas"]["ResponseSteeringWheelDetailsJson"];
+            pedal?: components["schemas"]["ResponsePedalDetailsJson"];
+            shifter?: components["schemas"]["ResponseShifterDetailsJson"];
+            handbrake?: components["schemas"]["ResponseHandbrakeDetailsJson"];
+            accessory?: components["schemas"]["ResponseAccessoryDetailsJson"];
+            compatibilities?: components["schemas"]["ResponseCompatibilityJson"][] | null;
+            /** Format: int32 */
+            quantity?: number;
         };
+        ResponseProductJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string | null;
+            name?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            productType?: components["schemas"]["ProductType"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            url?: string | null;
+            mainImageUrl?: string | null;
+            imageUrls?: string[] | null;
+            /** Format: double */
+            weightKg?: number | null;
+            connections?: components["schemas"]["ConnectionType"][] | null;
+            targetLevel?: components["schemas"]["TargetLevel"];
+            levelNotes?: string | null;
+            notes?: string | null;
+            reviewContent?: string | null;
+            youtubeUrl?: string | null;
+            components?: components["schemas"]["ResponseProductComponentJson"][] | null;
+        };
+        ResponseProductPricesJson: {
+            product?: components["schemas"]["ResponseProductSummaryJson"];
+            bestPrice?: components["schemas"]["ResponseBestPriceJson"];
+            /** Format: double */
+            averagePrice?: number | null;
+            /** Format: int32 */
+            sellerCount?: number;
+            /** Format: date-time */
+            lastCollectedAt?: string | null;
+            /** Format: int32 */
+            outdatedCount?: number;
+            /** Format: int32 */
+            suspiciousCount?: number;
+            listings?: components["schemas"]["ResponseListingJson"][] | null;
+        };
+        ResponseProductPricingJson: {
+            product?: components["schemas"]["ResponseProductSummaryJson"];
+            bestPrice?: components["schemas"]["ResponseBestPriceJson"];
+            /** Format: double */
+            averagePrice?: number | null;
+            /** Format: int32 */
+            sellerCount?: number;
+            /** Format: date-time */
+            lastCollectedAt?: string | null;
+            /** Format: int32 */
+            outdatedCount?: number;
+            /** Format: int32 */
+            suspiciousCount?: number;
+        };
+        ResponseProductPricingJsonResponseListPaginatedJson: {
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            items?: components["schemas"]["ResponseProductPricingJson"][] | null;
+        };
+        ResponseProductSummaryJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string | null;
+            name?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            productType?: components["schemas"]["ProductType"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            targetLevel?: components["schemas"]["TargetLevel"];
+            imageUrl?: string | null;
+        };
+        ResponseProductSummaryJsonResponseListPaginatedJson: {
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            items?: components["schemas"]["ResponseProductSummaryJson"][] | null;
+        };
+        ResponseProductTypeCountJson: {
+            productType?: components["schemas"]["ProductType"];
+            /** Format: int32 */
+            count?: number;
+        };
+        ResponseSellerJson: {
+            /** Format: uuid */
+            id?: string;
+            name?: string | null;
+            websiteUrl?: string | null;
+            isActive?: boolean;
+            /** Format: int32 */
+            listingCount?: number;
+            /** Format: int32 */
+            outdatedCount?: number;
+            /** Format: date-time */
+            lastCollectedAt?: string | null;
+        };
+        ResponseShifterDetailsJson: {
+            shifterType?: components["schemas"]["ShifterType"];
+            hPatternGears?: string | null;
+            sensorType?: components["schemas"]["ShifterSensor"];
+            mechanism?: components["schemas"]["ShifterMechanism"];
+            combinedWith?: components["schemas"]["ResponseComponentReferenceJson"];
+        };
+        ResponseSteeringWheelDetailsJson: {
+            itemType?: components["schemas"]["SteeringWheelItemType"];
+            shape?: components["schemas"]["SteeringWheelShape"];
+            gripMaterial?: components["schemas"]["GripMaterial"];
+            /** Format: int32 */
+            buttonCount?: number | null;
+            /** Format: int32 */
+            encoderCount?: number | null;
+            /** Format: int32 */
+            multiPositionSwitchCount?: number | null;
+            hasFunkySwitch?: boolean | null;
+            hasShiftPaddles?: boolean;
+            shiftPaddleSensor?: components["schemas"]["PaddleSensor"];
+            hasClutchPaddles?: boolean | null;
+            hasDisplay?: boolean;
+            hasRevLights?: boolean | null;
+            quickReleaseStandard?: string | null;
+            /** Format: int32 */
+            diameterMm?: number | null;
+        };
+        ResponseWheelBaseDetailsJson: {
+            driveType?: components["schemas"]["WheelBaseDriveType"];
+            /** Format: double */
+            peakTorqueNm?: number;
+            /** Format: double */
+            holdingTorqueNm?: number | null;
+            /** Format: int32 */
+            maxRotationDeg?: number | null;
+            quickReleaseStandard?: string | null;
+            integratedSteeringWheel?: boolean;
+            powerSupplyIncluded?: boolean;
+            cooling?: components["schemas"]["CoolingType"];
+            mountTypes?: components["schemas"]["MountType"][] | null;
+            hasDisplay?: boolean;
+        };
+        /** @enum {string} */
+        ShifterMechanism: "Spring" | "PlanetaryGear";
+        /** @enum {string} */
+        ShifterSensor: "Potentiometer" | "Hall" | "Magnetic";
+        /** @enum {string} */
+        ShifterType: "HPattern" | "Sequential" | "HPatternAndSequential";
+        /** @enum {string} */
+        SteeringWheelItemType: "Complete" | "RimOnly" | "HubOnly";
+        /** @enum {string} */
+        SteeringWheelShape: "Round" | "DShape" | "Formula" | "Butterfly";
+        /** @enum {string} */
+        TargetLevel: "Beginner" | "EntryIntermediate" | "Intermediate" | "Advanced" | "Professional";
+        /** @enum {string} */
+        WheelBaseDriveType: "Gear" | "Belt" | "DirectDrive" | "Hybrid";
     };
     responses: never;
     parameters: never;

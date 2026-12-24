@@ -6,6 +6,7 @@ import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { CATALOG_STATUS_LABELS, COMPONENT_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
+import { getPrices } from "@/lib/prices/queries";
 import { formatImageLink } from "@/lib/utils/format-image-link";
 import type { PendingPage } from "@/types/pending";
 
@@ -19,6 +20,27 @@ const image = (url?: string | null) => (url ? formatImageLink(url) : null);
 export async function getPendingPage(tab: PendingTab, page: number, pageSize: number): Promise<Result<PendingPage>> {
   try {
     const query = { page, pageSize };
+
+    if (tab.kind === "price") {
+      const result = await getPrices(tab.filters, page, pageSize);
+      if (result.status === "error") return result;
+
+      return {
+        status: "ok",
+        data: {
+          ...result.data,
+          items: result.data.items.map(({ product }) => ({
+            id: product.id,
+            href: `/admin/precos/${product.id}`,
+            name: product.name,
+            sku: product.sku,
+            typeLabel: PRODUCT_TYPE_LABELS[product.productType],
+            statusLabel: CATALOG_STATUS_LABELS[product.status],
+            imageUrl: product.imageUrl,
+          })),
+        },
+      };
+    }
 
     if (tab.kind === "product") {
       const { data, error } = await api.POST("/api/v1/products/filter", { params: { query }, body: tab.filter });

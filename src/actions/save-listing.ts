@@ -1,0 +1,39 @@
+"use server";
+
+import { refresh } from "next/cache";
+
+import { api } from "@/lib/api/client";
+import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { env } from "@/lib/config/env";
+import type { ListingInput, PriceActionState } from "@/types/price";
+
+/** Cadastra um anúncio do produto (listingId null) ou substitui os dados do que já existe. */
+export async function saveListing(productId: string, listingId: string | null, input: ListingInput): Promise<PriceActionState> {
+  // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
+  if (!env.adminEnabled) {
+    return { status: "error", errors: ["Área administrativa desativada."] };
+  }
+
+  const body = {
+    sellerId: input.sellerId,
+    url: input.url.trim(),
+    sellerProductCode: input.sellerProductCode.trim() || null,
+    isActive: input.isActive,
+  };
+
+  try {
+    const { error, response } = listingId
+      ? await api.PUT("/api/v1/listings/{id}", { params: { path: { id: listingId } }, body })
+      : await api.POST("/api/v1/products/{id}/listings", { params: { path: { id: productId } }, body });
+
+    if (error || !response.ok) return { status: "error", errors: getErrorMessages(error) };
+  } catch (error) {
+    console.error(`[saveListing] Falha ao chamar a API em ${env.apiUrl}`, error);
+    return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
+  }
+
+  // Refaz a página com os dados novos.
+  refresh();
+
+  return { status: "success" };
+}

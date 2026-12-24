@@ -196,8 +196,8 @@ export function ProductResults(props: ProductResultsProps) {
         }
       >
         <p>
-          Os componentes e as compatibilidades continuam no catálogo. Se o produto ainda estiver na planilha, a próxima
-          importação vai criá-lo de novo.
+          Os componentes e as compatibilidades continuam no catálogo, mas os anúncios e o histórico de preços do produto são
+          apagados. Se o produto ainda estiver na planilha, a próxima importação vai criá-lo de novo.
         </p>
         {deleteErrors.length > 0 && (
           <div className="mt-3">

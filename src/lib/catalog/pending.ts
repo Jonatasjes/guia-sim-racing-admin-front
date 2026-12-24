@@ -1,6 +1,8 @@
+import { EMPTY_PRICE_FILTERS } from "@/lib/prices/filters";
+import type { PriceFilters } from "@/types/price";
 import type { ProductFilterRequest } from "@/types/product";
 
-export type PendingKey = "sem-imagem" | "sem-review" | "sem-nivel" | "so-em-kits";
+export type PendingKey = "sem-imagem" | "sem-review" | "sem-nivel" | "so-em-kits" | "sem-preco" | "precos-desatualizados";
 
 export type PendingTab = {
   key: PendingKey;
@@ -9,6 +11,7 @@ export type PendingTab = {
   description: string;
 } & (
   | { kind: "product"; filter: ProductFilterRequest }
+  | { kind: "price"; filters: PriceFilters }
   | { kind: "component"; query: { hasImages?: boolean; onlyInKits?: boolean } }
 );
 
@@ -41,6 +44,20 @@ export const PENDING_TABS: PendingTab[] = [
     description: "Peças que aparecem em kits, mas não são vendidas sozinhas em nenhum produto avulso.",
     kind: "component",
     query: { onlyInKits: true },
+  },
+  {
+    key: "sem-preco",
+    label: "Sem preço",
+    description: "Produtos sem melhor preço: não têm anúncio ou nenhum anúncio está válido no momento.",
+    kind: "price",
+    filters: { ...EMPTY_PRICE_FILTERS, situation: "sem-preco" },
+  },
+  {
+    key: "precos-desatualizados",
+    label: "Preços desatualizados",
+    description: "Produtos com algum anúncio sem coleta há mais de 7 dias ou com erro na última coleta.",
+    kind: "price",
+    filters: { ...EMPTY_PRICE_FILTERS, situation: "desatualizados" },
   },
 ];
 

@@ -11,7 +11,7 @@ import type { ComponentFilters, ComponentPage, ComponentPageDetail } from "@/typ
 
 type Result<T> = { status: "ok"; data: T } | { status: "error"; errors: string[] };
 
-const pieceName = (brand?: string, model?: string) => [brand, model].filter(Boolean).join(" ");
+const pieceName = (brand?: string | null, model?: string | null) => [brand, model].filter(Boolean).join(" ");
 
 /** Uma página da listagem de componentes. */
 export async function getComponents(filters: ComponentFilters, page: number, pageSize: number): Promise<Result<ComponentPage>> {

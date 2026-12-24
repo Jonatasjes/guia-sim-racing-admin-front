@@ -1,4 +1,6 @@
-import { Tag, Text, TextLink } from "@/components/atoms";
+import { Tag as PriceTag } from "lucide-react";
+
+import { ButtonLink, Tag, Text, TextLink } from "@/components/atoms";
 import { DescriptionList, ImageGallery } from "@/components/molecules";
 import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
 import type { ProductDetail } from "@/types/product-detail";
@@ -46,6 +48,10 @@ export function ProductHero({ product }: { product: ProductDetail }) {
 
         <div className="mt-[15px] flex flex-wrap items-center gap-2">
           <AddImagesButton {...product.imagesTarget} variant="primary" />
+          <ButtonLink href={`/admin/precos/${product.id}`} variant="secondary" className="min-h-[37px]">
+            <PriceTag aria-hidden strokeWidth={1.75} />
+            Preços
+          </ButtonLink>
           <DeleteProductButton id={product.id} name={product.name} />
           {product.url && (
             <TextLink href={product.url} external className="text-sm md:ml-auto">
