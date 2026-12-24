@@ -62,7 +62,8 @@ export function CatalogOverview({ summary }: { summary: CatalogSummary }) {
           value={summary.productsWithoutImages}
           icon={<ImageOff aria-hidden strokeWidth={1.75} />}
           tone={summary.productsWithoutImages > 0 ? "warn" : "default"}
-          hint="Sem foto no produto nem nas peças"
+          href="/admin/pendencias?aba=sem-imagem"
+          hint="Ver as pendências do catálogo"
         />
       </div>
 

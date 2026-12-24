@@ -13,6 +13,8 @@ export { ComponentSections } from "./component-sections";
 export { DeleteProductButton } from "./delete-product-button";
 export { ImportCatalogForm } from "./import-catalog-form";
 export { ImportGuide } from "./import-guide";
+export { PendingList } from "./pending-list";
+export { PendingTabs } from "./pending-tabs";
 export { ProductFiltersPanel } from "./product-filters-panel";
 export { ProductHero } from "./product-hero";
 export { ProductPicker } from "./product-picker";

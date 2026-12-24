@@ -16,7 +16,7 @@ type MainNavProps = { items: MainNavItem[] };
 
 function NavList({ items, pathname }: MainNavProps & { pathname: string | null }) {
   return (
-    <nav aria-label="Menu principal" className="flex h-full items-stretch gap-[26px] max-md:gap-3">
+    <nav aria-label="Menu principal" className="flex h-full items-stretch gap-[26px] overflow-x-auto max-lg:gap-4 max-md:gap-3">
       {items.map((item) => (
         <NavLink
           key={item.href}

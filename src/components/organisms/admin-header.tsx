@@ -6,6 +6,7 @@ const ADMIN_NAV: MainNavItem[] = [
   { href: "/admin/produtos", label: "Produtos" },
   { href: "/admin/componentes", label: "Componentes" },
   { href: "/admin/compatibilidade", label: "Compatibilidade" },
+  { href: "/admin/pendencias", label: "Pendências" },
   { href: "/admin/catalogo/importar", label: "Importar catálogo" },
 ];
 

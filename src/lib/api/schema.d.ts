@@ -432,6 +432,8 @@ export interface paths {
                     pageSize?: number;
                     search?: string;
                     componentType?: components["schemas"]["ComponentType"];
+                    hasImages?: boolean;
+                    onlyInKits?: boolean;
                 };
                 header?: {
                     /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
@@ -624,6 +626,9 @@ export interface components {
             minLoadCellCapacityKg?: number | null;
             /** Format: double */
             maxLoadCellCapacityKg?: number | null;
+            hasImages?: boolean | null;
+            hasReview?: boolean | null;
+            hasTargetLevel?: boolean | null;
         };
         ResponseComponentReferenceJson: {
             /** Format: uuid */
