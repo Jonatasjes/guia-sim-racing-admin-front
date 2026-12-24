@@ -100,6 +100,7 @@ const toProductRow = (product: ProductDetail): ProductRow => ({
   brand: product.brand,
   model: product.model,
   status: product.status,
+  isActive: product.isActive,
   productType: product.productType,
   platforms: product.platforms,
   targetLevel: product.targetLevel,

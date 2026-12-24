@@ -128,6 +128,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                       {listing.status !== "Inactive" && (
                         <AddPriceButton
                           listingId={listing.id}
+                          sellerId={listing.sellerId}
                           sellerName={listing.sellerName}
                           isMarketplace={listing.sellerType === "Marketplace"}
                           lastSoldBy={price?.soldBy ?? null}

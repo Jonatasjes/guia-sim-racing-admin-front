@@ -57,6 +57,8 @@ export type ProductDetail = {
   model: string;
   series: string | null;
   status: CatalogStatus;
+  /** false: desativado, não aparece no site. */
+  isActive: boolean;
   productType: ProductType;
   platforms: Platform[];
   connections: string;

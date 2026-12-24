@@ -1,12 +1,12 @@
 "use client";
 
 import { FilterChip } from "@/components/molecules";
-import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
+import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS, VISIBILITY_LABELS } from "@/lib/products/labels";
 import { useProductFilters } from "@/lib/products/use-product-filters";
 import type { ProductFilters } from "@/types/product";
 
 type Chip = { id: string; label: string; remove: Partial<ProductFilters> };
-type ListKey = "productTypes" | "brands" | "platforms" | "targetLevels" | "statuses";
+type ListKey = "productTypes" | "brands" | "platforms" | "targetLevels" | "statuses" | "visibility";
 
 const LIST_CHIPS: { key: ListKey; title: string; labels?: Record<string, string> }[] = [
   { key: "productTypes", title: "Tipo", labels: PRODUCT_TYPE_LABELS },
@@ -14,6 +14,7 @@ const LIST_CHIPS: { key: ListKey; title: string; labels?: Record<string, string>
   { key: "platforms", title: "Plataforma", labels: PLATFORM_LABELS },
   { key: "targetLevels", title: "Nível", labels: TARGET_LEVEL_LABELS },
   { key: "statuses", title: "Status", labels: CATALOG_STATUS_LABELS },
+  { key: "visibility", title: "No site", labels: VISIBILITY_LABELS },
 ];
 
 const RANGE_CHIPS: { key: keyof ProductFilters; title: string }[] = [

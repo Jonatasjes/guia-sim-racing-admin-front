@@ -4,10 +4,11 @@ import type {
   ProductFilterRequest,
   ProductFilters,
   ProductType,
+  ProductVisibility,
   TargetLevel,
 } from "@/types/product";
 
-import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "./labels";
+import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS, VISIBILITY_LABELS } from "./labels";
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -20,6 +21,7 @@ const KEYS = {
   platforms: "plataformas",
   targetLevels: "niveis",
   statuses: "status",
+  visibility: "noSite",
   minTorque: "torqueMin",
   maxTorque: "torqueMax",
   minLoadCell: "celulaMin",
@@ -35,6 +37,7 @@ export const EMPTY_FILTERS: ProductFilters = {
   platforms: [],
   targetLevels: [],
   statuses: [],
+  visibility: [],
   minTorque: "",
   maxTorque: "",
   minLoadCell: "",
@@ -66,6 +69,7 @@ export function parseProductFilters(get: Getter): ProductFilters {
     platforms: enumList<Platform>(get(KEYS.platforms), PLATFORM_LABELS),
     targetLevels: enumList<TargetLevel>(get(KEYS.targetLevels), TARGET_LEVEL_LABELS),
     statuses: enumList<CatalogStatus>(get(KEYS.statuses), CATALOG_STATUS_LABELS),
+    visibility: enumList<ProductVisibility>(get(KEYS.visibility), VISIBILITY_LABELS),
     minTorque: get(KEYS.minTorque) ?? "",
     maxTorque: get(KEYS.maxTorque) ?? "",
     minLoadCell: get(KEYS.minLoadCell) ?? "",
@@ -97,6 +101,7 @@ export function toSearchParams(filters: ProductFilters, page = 1, pageSize = DEF
   set(KEYS.platforms, filters.platforms);
   set(KEYS.targetLevels, filters.targetLevels);
   set(KEYS.statuses, filters.statuses);
+  set(KEYS.visibility, filters.visibility);
   set(KEYS.minTorque, filters.minTorque);
   set(KEYS.maxTorque, filters.maxTorque);
   set(KEYS.minLoadCell, filters.minLoadCell);
@@ -150,6 +155,8 @@ export function toFilterRequest(filters: ProductFilters): ProductFilterRequest {
   if (filters.platforms.length) request.platforms = filters.platforms;
   if (filters.targetLevels.length) request.targetLevels = filters.targetLevels;
   if (filters.statuses.length) request.statuses = filters.statuses;
+  // As duas opções marcadas é o mesmo que nenhuma.
+  if (filters.visibility.length === 1) request.isActive = filters.visibility[0] === "ativos";
 
   const ranges = {
     minPeakTorqueNm: toNumber(filters.minTorque),

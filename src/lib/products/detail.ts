@@ -209,6 +209,7 @@ export function toProductDetail(product: ApiProduct): ProductDetail {
     model: product.model ?? "",
     series: product.series ?? null,
     status: product.status ?? "Active",
+    isActive: product.isActive ?? true,
     productType: product.productType ?? "Kit",
     platforms: product.platforms ?? [],
     connections: fmt.list(product.connections, CONNECTION_TYPE_LABELS),

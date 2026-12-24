@@ -1,12 +1,13 @@
 import { Tag as PriceTag } from "lucide-react";
 
 import { ButtonLink, Tag, Text, TextLink } from "@/components/atoms";
-import { DescriptionList, ImageGallery } from "@/components/molecules";
-import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
+import { DescriptionList, ImageGallery, ProductStatusTags } from "@/components/molecules";
+import { PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
 import type { ProductDetail } from "@/types/product-detail";
 
 import { AddImagesButton } from "./add-images-button";
 import { DeleteProductButton } from "./delete-product-button";
+import { ProductActiveButton } from "./product-active-button";
 
 /** Topo do detalhe: galeria, identificação, dados principais e ações. */
 export function ProductHero({ product }: { product: ProductDetail }) {
@@ -23,7 +24,7 @@ export function ProductHero({ product }: { product: ProductDetail }) {
         <p className="mt-[5px] font-mono text-sm text-muted">{product.sku}</p>
         <div className="mb-[13px] mt-[9px] flex gap-1.5">
           <Tag>{PRODUCT_TYPE_LABELS[product.productType]}</Tag>
-          <Tag>{CATALOG_STATUS_LABELS[product.status]}</Tag>
+          <ProductStatusTags status={product.status} isActive={product.isActive} />
         </div>
 
         <DescriptionList
@@ -52,6 +53,7 @@ export function ProductHero({ product }: { product: ProductDetail }) {
             <PriceTag aria-hidden strokeWidth={1.75} />
             Preços
           </ButtonLink>
+          <ProductActiveButton id={product.id} isActive={product.isActive} />
           <DeleteProductButton id={product.id} name={product.name} />
           {product.url && (
             <TextLink href={product.url} external className="text-sm md:ml-auto">

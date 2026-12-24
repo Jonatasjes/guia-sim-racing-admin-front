@@ -95,13 +95,19 @@ export async function getPriceSummary(): Promise<Result<PriceSummary>> {
 }
 
 /** Uma página da visão geral: os produtos com melhor preço, média e avisos. */
-export async function getPrices(filters: PriceFilters, page: number, pageSize: number): Promise<Result<PricePage>> {
+export async function getPrices(
+  filters: PriceFilters,
+  page: number,
+  pageSize: number,
+  onlyActive = false,
+): Promise<Result<PricePage>> {
   try {
     const { data, error } = await api.GET("/api/v1/prices", {
       params: {
         query: {
           page,
           pageSize,
+          ...(onlyActive ? { IsActive: true } : {}),
           ...(filters.search ? { Search: filters.search } : {}),
           ...(filters.productType ? { ProductType: filters.productType } : {}),
           ...(filters.sellerId ? { SellerId: filters.sellerId } : {}),
@@ -171,6 +177,20 @@ export async function getPriceHistory(productId: string, days: number): Promise<
   } catch (error) {
     unstable_rethrow(error);
     console.error(`[getPriceHistory] Falha ao chamar a API em ${env.apiUrl}`, error);
+    return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
+  }
+}
+
+/** Quem já vendeu no marketplace, do mais usado para o menos usado. */
+export async function getSoldByNames(sellerId: string): Promise<Result<string[]>> {
+  try {
+    const { data, error } = await api.GET("/api/v1/sellers/{id}/sold-by", { params: { path: { id: sellerId } } });
+    if (error || !data) return { status: "error", errors: getErrorMessages(error) };
+
+    return { status: "ok", data };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(`[getSoldByNames] Falha ao chamar a API em ${env.apiUrl}`, error);
     return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
   }
 }

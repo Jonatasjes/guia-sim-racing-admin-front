@@ -12,12 +12,13 @@ import {
   PLATFORM_LABELS,
   PRODUCT_TYPE_LABELS,
   TARGET_LEVEL_LABELS,
+  VISIBILITY_LABELS,
   toOptions,
 } from "@/lib/products/labels";
 import { useProductFilters } from "@/lib/products/use-product-filters";
 import type { ProductFilters } from "@/types/product";
 
-type ListKey = "productTypes" | "brands" | "platforms" | "targetLevels" | "statuses";
+type ListKey = "productTypes" | "brands" | "platforms" | "targetLevels" | "statuses" | "visibility";
 
 /** Painel lateral de filtros da listagem. Cada mudança vai para a URL e refaz a busca. */
 export function ProductFiltersPanel({ brands }: { brands: string[] }) {
@@ -43,6 +44,7 @@ export function ProductFiltersPanel({ brands }: { brands: string[] }) {
     { key: "platforms", title: "Plataforma", options: toOptions(PLATFORM_LABELS, PLATFORM_FILTER_VALUES) },
     { key: "targetLevels", title: "Nível", options: toOptions(TARGET_LEVEL_LABELS) },
     { key: "statuses", title: "Status", options: toOptions(CATALOG_STATUS_LABELS) },
+    { key: "visibility", title: "No site", options: toOptions(VISIBILITY_LABELS) },
   ];
 
   return (

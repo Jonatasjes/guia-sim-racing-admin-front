@@ -15,28 +15,28 @@ export type PendingTab = {
   | { kind: "component"; query: { hasImages?: boolean; onlyInKits?: boolean } }
 );
 
-/** Abas da página de pendências, na ordem em que aparecem. */
+/** Abas da página de pendências, na ordem em que aparecem. Produtos desativados não entram. */
 export const PENDING_TABS: PendingTab[] = [
   {
     key: "sem-imagem",
     label: "Sem imagem",
     description: "Produtos sem imagem própria e sem imagem em nenhuma das peças.",
     kind: "product",
-    filter: { hasImages: false },
+    filter: { isActive: true, hasImages: false },
   },
   {
     key: "sem-review",
     label: "Sem review",
     description: "Produtos sem texto de review e sem vídeo do YouTube.",
     kind: "product",
-    filter: { hasReview: false },
+    filter: { isActive: true, hasReview: false },
   },
   {
     key: "sem-nivel",
     label: "Sem nível indicado",
     description: "Produtos sem o nível de piloto indicado (iniciante, intermediário...).",
     kind: "product",
-    filter: { hasTargetLevel: false },
+    filter: { isActive: true, hasTargetLevel: false },
   },
   {
     key: "so-em-kits",

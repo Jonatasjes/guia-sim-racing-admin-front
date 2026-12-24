@@ -7,9 +7,9 @@ import { useState, useTransition } from "react";
 
 import { deleteProduct } from "@/actions/delete-product";
 import { Alert, Button, Tag } from "@/components/atoms";
-import { ActionMenu, Dialog, EmptyState, ErrorAlert, Pagination, ProductThumbnail } from "@/components/molecules";
+import { ActionMenu, Dialog, EmptyState, ErrorAlert, Pagination, ProductStatusTags, ProductThumbnail } from "@/components/molecules";
 import { PAGE_SIZE_OPTIONS } from "@/lib/products/filters";
-import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
+import { PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
 import { useProductFilters } from "@/lib/products/use-product-filters";
 import { formatImageLink } from "@/lib/utils/format-image-link";
 import type { ProductPage, ProductRow } from "@/types/product";
@@ -152,7 +152,9 @@ export function ProductResults(props: ProductResultsProps) {
                   <td className="font-mono">{platformsOf(row)}</td>
                   <td className="max-w-[105px] whitespace-normal">{row.targetLevel ? TARGET_LEVEL_LABELS[row.targetLevel] : "—"}</td>
                   <td>
-                    <Tag>{CATALOG_STATUS_LABELS[row.status]}</Tag>
+                    <div className="flex gap-1">
+                      <ProductStatusTags status={row.status} isActive={row.isActive} />
+                    </div>
                   </td>
                   <td className="pr-3! text-right">
                     <ActionMenu

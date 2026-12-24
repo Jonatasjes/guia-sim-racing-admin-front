@@ -1,14 +1,16 @@
 "use client";
 
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useState, useTransition, type FormEvent } from "react";
 
 import { addPrice } from "@/actions/add-price";
+import { listSoldBy } from "@/actions/list-sold-by";
 import { Button, Checkbox } from "@/components/atoms";
-import { Dialog, ErrorAlert, TextField } from "@/components/molecules";
+import { Dialog, ErrorAlert, SuggestField, TextField } from "@/components/molecules";
 import { formatPrice, parsePrice, toDay } from "@/lib/prices/format";
 
 type AddPriceButtonProps = {
   listingId: string;
+  sellerId: string;
   sellerName: string;
   /** Em marketplace, o formulário pede quem vende. */
   isMarketplace: boolean;
@@ -30,7 +32,7 @@ export function AddPriceButton(props: AddPriceButtonProps) {
   );
 }
 
-function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onClose }: AddPriceButtonProps & { onClose: () => void }) {
+function AddPriceDialog({ listingId, sellerId, sellerName, isMarketplace, lastSoldBy, onClose }: AddPriceButtonProps & { onClose: () => void }) {
   const formId = useId();
   const [today] = useState(() => toDay(new Date()));
   const [cash, setCash] = useState("");
@@ -38,10 +40,23 @@ function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onCl
   const [count, setCount] = useState("");
   const [shipping, setShipping] = useState("");
   const [soldBy, setSoldBy] = useState(lastSoldBy ?? "");
+  const [knownSellers, setKnownSellers] = useState<string[]>([]);
   const [inStock, setInStock] = useState(true);
   const [day, setDay] = useState(today);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, startSaving] = useTransition();
+
+  useEffect(() => {
+    if (!isMarketplace) return;
+    let active = true;
+    void listSoldBy(sellerId).then((names) => active && setKnownSellers(names));
+    return () => {
+      active = false;
+    };
+  }, [isMarketplace, sellerId]);
+
+  // O próprio site também vende em muitos marketplaces, então entra na lista mesmo sem ter sido usado.
+  const sellerOptions = knownSellers.some((name) => name.toLowerCase() === sellerName.toLowerCase()) ? knownSellers : [...knownSellers, sellerName];
 
   const values = { cash: parsePrice(cash), installment: parsePrice(installment), shipping: parsePrice(shipping) };
   const invalid = (text: string, value: number | null) => (text.trim() && value === null ? "Use um valor como 4.299,90." : null);
@@ -115,13 +130,15 @@ function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onCl
           error={cashError}
         />
         {isMarketplace && (
-          <TextField
+          <SuggestField
             label="Vendido por"
-            hint={`Quem vende em ${sellerName}. Se for o próprio site, coloque ${sellerName}.`}
+            hint={`Quem vende em ${sellerName}. Escolha um da lista ou digite um nome novo.`}
+            newLabel="Novo vendedor"
+            options={sellerOptions}
             className="col-span-full"
             maxLength={100}
             value={soldBy}
-            onChange={(event) => setSoldBy(event.target.value)}
+            onChange={setSoldBy}
           />
         )}
         <TextField

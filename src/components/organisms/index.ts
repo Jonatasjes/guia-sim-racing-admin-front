@@ -26,6 +26,7 @@ export { PriceFilters } from "./price-filters";
 export { PriceHistoryChart, type ChartSeries } from "./price-history-chart";
 export { PriceResults, type PriceResultsProps } from "./price-results";
 export { PriceSummary } from "./price-summary";
+export { ProductActiveButton } from "./product-active-button";
 export { ProductFiltersPanel } from "./product-filters-panel";
 export { ProductHero } from "./product-hero";
 export { ProductPicker } from "./product-picker";

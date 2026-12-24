@@ -26,6 +26,7 @@ export function toRow(item: ApiProductSummary): ProductRow {
     brand: item.brand ?? "",
     model: item.model ?? "",
     status: item.status ?? "Active",
+    isActive: item.isActive ?? true,
     productType: item.productType ?? "Kit",
     platforms: item.platforms ?? [],
     targetLevel: item.targetLevel ?? null,

@@ -10,6 +10,9 @@ export type ProductFilterRequest = Schemas["RequestFilterProductJson"];
 export type ApiProductSummary = Schemas["ResponseProductSummaryJson"];
 
 /** Produto da listagem, já com valores padrão nos campos que a API pode omitir. */
+/** Filtro por aparecer ou não no site. */
+export type ProductVisibility = "ativos" | "desativados";
+
 export type ProductRow = {
   id: string;
   sku: string;
@@ -17,6 +20,8 @@ export type ProductRow = {
   brand: string;
   model: string;
   status: CatalogStatus;
+  /** false: desativado, não aparece no site. */
+  isActive: boolean;
   productType: ProductType;
   platforms: Platform[];
   targetLevel: TargetLevel | null;
@@ -38,6 +43,7 @@ export type ProductFilters = {
   platforms: Platform[];
   targetLevels: TargetLevel[];
   statuses: CatalogStatus[];
+  visibility: ProductVisibility[];
   minTorque: string;
   maxTorque: string;
   minLoadCell: string;

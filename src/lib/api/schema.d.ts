@@ -1098,6 +1098,7 @@ export interface paths {
                     HasPrice?: boolean;
                     HasOutdated?: boolean;
                     HasSuspicious?: boolean;
+                    IsActive?: boolean;
                     /** @description Página atual, começando em 1. */
                     page?: number;
                     /** @description Quantidade de produtos por página (máximo 100). */
@@ -1918,6 +1919,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ativa ou desativa o produto no site.
+         * @description Desativar não apaga nada: review, imagens, anúncios e preços continuam guardados. A importação da
+         *     planilha não altera essa escolha.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do produto. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestUpdateProductActiveJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestUpdateProductActiveJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestUpdateProductActiveJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sellers": {
         parameters: {
             query?: never;
@@ -1995,6 +2057,64 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/{id}/sold-by": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista quem já vendeu no marketplace, do mais usado para o menos usado.
+         * @description Serve para sugerir nomes ao lançar um preço. Em loja própria, a lista vem vazia.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id da loja. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": string[];
+                        "application/json; ver=1.0": string[];
+                        "text/json; ver=1.0": string[];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2147,6 +2267,7 @@ export interface components {
             hasImages?: boolean | null;
             hasReview?: boolean | null;
             hasTargetLevel?: boolean | null;
+            isActive?: boolean | null;
         };
         RequestListingJson: {
             /** Format: uuid */
@@ -2175,6 +2296,9 @@ export interface components {
             websiteUrl?: string | null;
             type?: components["schemas"]["SellerType"];
             isActive?: boolean;
+        };
+        RequestUpdateProductActiveJson: {
+            isActive: boolean;
         };
         RequestUpdateProductNotesJson: {
             notes?: string | null;
@@ -2257,6 +2381,7 @@ export interface components {
             model?: string | null;
             series?: string | null;
             status?: components["schemas"]["CatalogStatus"];
+            isActive?: boolean;
             productType?: components["schemas"]["ProductType"];
             platforms?: components["schemas"]["Platform"][] | null;
             targetLevel?: components["schemas"]["TargetLevel"];
@@ -2512,6 +2637,7 @@ export interface components {
             model?: string | null;
             series?: string | null;
             status?: components["schemas"]["CatalogStatus"];
+            isActive?: boolean;
             productType?: components["schemas"]["ProductType"];
             platforms?: components["schemas"]["Platform"][] | null;
             url?: string | null;
@@ -2574,6 +2700,7 @@ export interface components {
             model?: string | null;
             series?: string | null;
             status?: components["schemas"]["CatalogStatus"];
+            isActive?: boolean;
             productType?: components["schemas"]["ProductType"];
             platforms?: components["schemas"]["Platform"][] | null;
             targetLevel?: components["schemas"]["TargetLevel"];

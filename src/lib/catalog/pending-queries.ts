@@ -22,7 +22,7 @@ export async function getPendingPage(tab: PendingTab, page: number, pageSize: nu
     const query = { page, pageSize };
 
     if (tab.kind === "price") {
-      const result = await getPrices(tab.filters, page, pageSize);
+      const result = await getPrices(tab.filters, page, pageSize, true);
       if (result.status === "error") return result;
 
       return {
