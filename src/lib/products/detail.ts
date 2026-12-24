@@ -1,7 +1,7 @@
 import type {
   ApiComponentReference,
   ApiProduct,
-  ApiProductComponent,
+  ApiComponentData,
   CompatibilityGroup,
   ComponentDetail,
   ComponentRef,
@@ -61,7 +61,7 @@ function toRef(ref: ApiComponentReference): ComponentRef {
   };
 }
 
-function specsOf(component: ApiProductComponent): SpecItem[] {
+function specsOf(component: ApiComponentData): SpecItem[] {
   const items: [string, string][] = [];
   const { wheelBase: w, steeringWheel: s, pedal: p, shifter: sh, handbrake: h, accessory: a } = component;
 
@@ -145,7 +145,7 @@ function specsOf(component: ApiProductComponent): SpecItem[] {
   return items.map(([label, value]) => ({ label, value }));
 }
 
-function compatibilityGroupsOf(component: ApiProductComponent): CompatibilityGroup[] {
+function compatibilityGroupsOf(component: ApiComponentData): CompatibilityGroup[] {
   const groups = new Map<string, CompatibilityGroup>();
 
   for (const compatibility of component.compatibilities ?? []) {
@@ -172,7 +172,8 @@ function compatibilityGroupsOf(component: ApiProductComponent): CompatibilityGro
   return [...groups.values()];
 }
 
-function toComponent(component: ApiProductComponent): ComponentDetail {
+/** A peça no formato da tela: ficha técnica, imagens e compatibilidades agrupadas. */
+export function toComponent(component: ApiComponentData): ComponentDetail {
   const groups = compatibilityGroupsOf(component);
 
   return {

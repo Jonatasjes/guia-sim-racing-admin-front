@@ -5,16 +5,22 @@ import { isHttpUrl } from "@/lib/products/detail";
 import type { CompatibilityGroup, ComponentRef } from "@/types/product-detail";
 
 function PieceName({ piece, currentProductId }: { piece: ComponentRef; currentProductId: string }) {
-  // Peça vendida avulsa vira link para o produto dela (menos quando é o próprio produto da página).
-  if (piece.productId && piece.productId !== currentProductId) {
-    return (
-      <Link href={`/admin/produtos/${piece.productId}`} className="font-medium underline underline-offset-[3px]">
-        {piece.name}
-      </Link>
-    );
-  }
+  // Vendida avulsa: link para o produto (menos quando é o próprio produto da página).
+  // Só vem em kits: link para a página da peça.
+  const href =
+    piece.productId && piece.productId !== currentProductId
+      ? `/admin/produtos/${piece.productId}`
+      : !piece.productId && piece.id
+        ? `/admin/componentes/${piece.id}`
+        : null;
 
-  return <strong className="font-semibold">{piece.name}</strong>;
+  return href ? (
+    <Link href={href} className="font-medium underline underline-offset-[3px]">
+      {piece.name}
+    </Link>
+  ) : (
+    <strong className="font-semibold">{piece.name}</strong>
+  );
 }
 
 /** Compatibilidades de uma peça, agrupadas por tipo (volante na base, pedais na base...). */

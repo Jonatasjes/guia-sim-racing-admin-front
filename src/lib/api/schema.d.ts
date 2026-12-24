@@ -417,6 +417,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os componentes. */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    componentType?: components["schemas"]["ComponentType"];
+                };
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
+                        "application/json": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
+                        "text/json": components["schemas"]["ResponseComponentSummaryJsonResponseListPaginatedJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/components/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O componente com ficha, imagens, compatibilidades e produtos. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResponseComponentDetailJson"];
+                        "application/json": components["schemas"]["ResponseComponentDetailJson"];
+                        "text/json": components["schemas"]["ResponseComponentDetailJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResponseErrorJson"];
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -698,6 +798,71 @@ export interface components {
             brand?: string;
             /** Format: int32 */
             count?: number;
+        };
+        ResponseComponentDetailJson: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            productId?: string | null;
+            sku?: string;
+            componentType?: components["schemas"]["ComponentType"];
+            brand?: string;
+            model?: string;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            /** Format: double */
+            weightKg?: number | null;
+            connections?: components["schemas"]["ConnectionType"][];
+            notes?: string | null;
+            mainImageUrl?: string | null;
+            imageUrls?: string[];
+            wheelBase?: components["schemas"]["ResponseWheelBaseDetailsJson"] | null;
+            steeringWheel?: components["schemas"]["ResponseSteeringWheelDetailsJson"] | null;
+            pedal?: components["schemas"]["ResponsePedalDetailsJson"] | null;
+            shifter?: components["schemas"]["ResponseShifterDetailsJson"] | null;
+            handbrake?: components["schemas"]["ResponseHandbrakeDetailsJson"] | null;
+            accessory?: components["schemas"]["ResponseAccessoryDetailsJson"] | null;
+            compatibilities?: components["schemas"]["ResponseCompatibilityJson"][];
+            products?: components["schemas"]["ResponseComponentProductJson"][];
+        };
+        ResponseComponentProductJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string;
+            name?: string;
+            productType?: components["schemas"]["ProductType"];
+            status?: components["schemas"]["CatalogStatus"];
+            /** Format: int32 */
+            quantity?: number;
+            imageUrl?: string | null;
+        };
+        ResponseComponentSummaryJson: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            productId?: string | null;
+            sku?: string;
+            componentType?: components["schemas"]["ComponentType"];
+            brand?: string;
+            model?: string;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            mainImageUrl?: string | null;
+            /** Format: int32 */
+            imageCount?: number;
+            /** Format: int32 */
+            productCount?: number;
+            /** Format: int32 */
+            compatibilityCount?: number;
+        };
+        ResponseComponentSummaryJsonResponseListPaginatedJson: {
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            items?: components["schemas"]["ResponseComponentSummaryJson"][];
         };
     };
     responses: never;

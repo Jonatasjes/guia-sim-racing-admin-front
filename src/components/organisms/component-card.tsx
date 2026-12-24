@@ -49,7 +49,9 @@ export function ComponentCard({
               {component.typeLabel} · Quantidade: {component.quantity}
             </p>
             <h3 className="my-px text-base font-[650] tracking-[-0.02em]">
-              {component.name}
+              <Link href={`/admin/componentes/${component.id}`} className="hover:underline">
+                {component.name}
+              </Link>
             </h3>
             <span className="font-mono text-xs text-muted">
               {component.sku}

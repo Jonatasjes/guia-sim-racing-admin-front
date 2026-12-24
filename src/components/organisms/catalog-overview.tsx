@@ -49,7 +49,7 @@ export function CatalogOverview({ summary }: { summary: CatalogSummary }) {
     <div className="mt-[27px] grid gap-[18px]">
       <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
         <StatTile label="Produtos" value={summary.totalProducts} icon={<Box aria-hidden strokeWidth={1.75} />} href="/admin/produtos" hint="Ver a listagem" />
-        <StatTile label="Componentes" value={summary.totalComponents} icon={<Puzzle aria-hidden strokeWidth={1.75} />} hint="Peças cadastradas" />
+        <StatTile label="Componentes" value={summary.totalComponents} icon={<Puzzle aria-hidden strokeWidth={1.75} />} href="/admin/componentes" hint="Ver as peças" />
         <StatTile
           label="Compatibilidades"
           value={summary.totalCompatibilities}

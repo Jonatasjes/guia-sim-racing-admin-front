@@ -6,6 +6,8 @@ type S = components["schemas"];
 
 export type ApiProduct = S["ResponseProductJson"];
 export type ApiProductComponent = S["ResponseProductComponentJson"];
+/** Dados da peça, venha ela dentro de um produto (com quantidade) ou do detalhe do componente. */
+export type ApiComponentData = Omit<ApiProductComponent, "quantity"> & { quantity?: number };
 export type ApiComponentReference = S["ResponseComponentReferenceJson"];
 
 /** Peça citada por outra (compatibilidade, peça obrigatória, peça combinada). */
