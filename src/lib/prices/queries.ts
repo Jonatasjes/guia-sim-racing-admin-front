@@ -52,6 +52,7 @@ function toListing(item: ApiListing): ListingRow {
     sellerName: item.sellerName ?? "",
     sellerType: item.sellerType ?? "Store",
     url: item.url ?? "",
+    affiliateUrl: item.affiliateUrl ?? "",
     sellerProductCode: item.sellerProductCode ?? "",
     isActive: item.isActive ?? true,
     status: item.status ?? "NoPrice",

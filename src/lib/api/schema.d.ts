@@ -653,6 +653,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os anúncios ativos de todas as lojas ativas (uso da coleta automática). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseListingJson"][];
+                        "application/json; ver=1.0": components["schemas"]["ResponseListingJson"][];
+                        "text/json; ver=1.0": components["schemas"]["ResponseListingJson"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{id}": {
         parameters: {
             query?: never;
@@ -2111,6 +2152,7 @@ export interface components {
             /** Format: uuid */
             sellerId?: string;
             url?: string | null;
+            affiliateUrl?: string | null;
             sellerProductCode?: string | null;
             isActive?: boolean;
         };
@@ -2154,6 +2196,7 @@ export interface components {
             sellerName?: string | null;
             soldBy?: string | null;
             url?: string | null;
+            affiliateUrl?: string | null;
             /** Format: double */
             cashPrice?: number;
             /** Format: double */
@@ -2373,6 +2416,7 @@ export interface components {
             sellerName?: string | null;
             sellerType?: components["schemas"]["SellerType"];
             url?: string | null;
+            affiliateUrl?: string | null;
             sellerProductCode?: string | null;
             isActive?: boolean;
             status?: components["schemas"]["ListingStatus"];

@@ -76,6 +76,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                       {listing.sellerName}
                     </TextLink>
                     {soldBy && <span className="mt-0.5 block max-w-[220px] whitespace-normal text-xs text-muted">{soldBy}</span>}
+                    {listing.affiliateUrl && <span className="mt-0.5 block text-xs text-muted">Com link de afiliado</span>}
                     {listing.sellerProductCode && <span className="mt-0.5 block font-mono text-xs text-muted">{listing.sellerProductCode}</span>}
                   </td>
                   <td className="text-right">
@@ -150,4 +151,4 @@ export function ListingTable({ productId, productName, listings, sellers }: List
   );
 }
 
-const toInput = ({ sellerId, url, sellerProductCode }: ListingRow) => ({ sellerId, url, sellerProductCode });
+const toInput = ({ sellerId, url, affiliateUrl, sellerProductCode }: ListingRow) => ({ sellerId, url, affiliateUrl, sellerProductCode });

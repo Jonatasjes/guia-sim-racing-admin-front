@@ -39,6 +39,8 @@ export type ListingRow = {
   sellerName: string;
   sellerType: SellerType;
   url: string;
+  /** Link de afiliado; vazio quando não foi cadastrado. */
+  affiliateUrl: string;
   sellerProductCode: string;
   isActive: boolean;
   status: ListingStatus;
@@ -93,7 +95,7 @@ export type PriceFilters = {
 
 /** O que os formulários enviam para salvar. */
 export type SellerInput = { name: string; websiteUrl: string; type: SellerType; isActive: boolean };
-export type ListingInput = { sellerId: string; url: string; sellerProductCode: string; isActive: boolean };
+export type ListingInput = { sellerId: string; url: string; affiliateUrl: string; sellerProductCode: string; isActive: boolean };
 export type PriceInput = {
   cashPrice: number;
   installmentPrice: number | null;

@@ -17,6 +17,7 @@ export async function saveListing(productId: string, listingId: string | null, i
   const body = {
     sellerId: input.sellerId,
     url: input.url.trim(),
+    affiliateUrl: input.affiliateUrl.trim() || null,
     sellerProductCode: input.sellerProductCode.trim() || null,
     isActive: input.isActive,
   };

@@ -19,7 +19,7 @@ type ListingButtonProps = {
   listing?: ListingRow;
 };
 
-/** "Cadastrar anúncio" ou o lápis de editar, com o diálogo de loja, link e código. */
+/** "Cadastrar anúncio" ou o lápis de editar, com o diálogo de loja, links e código. */
 export function ListingButton(props: ListingButtonProps) {
   const [open, setOpen] = useState(false);
 
@@ -45,6 +45,7 @@ function ListingDialog({ productId, productName, sellers, listing, onClose }: Li
   const formId = useId();
   const [sellerId, setSellerId] = useState(listing?.sellerId ?? "");
   const [url, setUrl] = useState(listing?.url ?? "");
+  const [affiliateUrl, setAffiliateUrl] = useState(listing?.affiliateUrl ?? "");
   const [code, setCode] = useState(listing?.sellerProductCode ?? "");
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, startSaving] = useTransition();
@@ -61,6 +62,7 @@ function ListingDialog({ productId, productName, sellers, listing, onClose }: Li
       const result = await saveListing(productId, listing?.id ?? null, {
         sellerId,
         url,
+        affiliateUrl,
         sellerProductCode: code,
         isActive: listing?.isActive ?? true,
       });
@@ -109,13 +111,23 @@ function ListingDialog({ productId, productName, sellers, listing, onClose }: Li
         </div>
         <TextField
           label="Link do anúncio"
-          hint="Página do produto na loja. Só produto novo."
+          hint="Página do produto na loja, sem ser o de afiliado. Só produto novo. No Mercado Livre, use o link com /p/MLB."
           type="url"
           inputMode="url"
           placeholder="https://"
           maxLength={1000}
           value={url}
           onChange={(event) => setUrl(event.target.value)}
+        />
+        <TextField
+          label="Link de afiliado (opcional)"
+          hint="O que o site vai usar no botão de compra. Gere no programa de afiliados da loja."
+          type="url"
+          inputMode="url"
+          placeholder="https://"
+          maxLength={1000}
+          value={affiliateUrl}
+          onChange={(event) => setAffiliateUrl(event.target.value)}
         />
         <TextField label="Código do produto na loja (opcional)" maxLength={100} value={code} onChange={(event) => setCode(event.target.value)} />
         {errors.length > 0 && <ErrorAlert title="Não foi possível salvar o anúncio" messages={errors} />}
