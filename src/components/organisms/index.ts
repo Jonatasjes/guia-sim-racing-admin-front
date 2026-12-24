@@ -13,6 +13,7 @@ export { ComponentFilters } from "./component-filters";
 export { ComponentHero } from "./component-hero";
 export { ComponentResults, type ComponentResultsProps } from "./component-results";
 export { ComponentSections } from "./component-sections";
+export { DeletePriceButton } from "./delete-price-button";
 export { DeleteProductButton } from "./delete-product-button";
 export { ImportCatalogForm } from "./import-catalog-form";
 export { ImportGuide } from "./import-guide";

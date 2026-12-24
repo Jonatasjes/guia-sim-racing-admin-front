@@ -6,6 +6,8 @@ import { Disclosure } from "@/components/molecules";
 import { formatDate, formatPrice } from "@/lib/prices/format";
 import type { PricePoint } from "@/types/price";
 
+import { DeletePriceButton } from "./delete-price-button";
+
 export type ChartSeries = {
   id: string;
   label: string;
@@ -195,19 +197,22 @@ export function PriceHistoryChart({ series, start, end }: PriceHistoryChartProps
         )}
       </div>
 
-      <Disclosure title="Ver os valores em tabela">
-        <div className="max-h-[320px] overflow-auto">
+      <Disclosure title="Ver ou apagar os valores lançados">
+        <div className="relative max-h-[320px] overflow-auto">
           <table className="w-full border-collapse whitespace-nowrap text-sm tabular-nums">
             <thead>
               <tr className="text-left text-xs text-muted [&>th]:border-b [&>th]:border-line [&>th]:py-2 [&>th]:pr-3 [&>th]:font-medium">
                 <th>Data</th>
                 <th>Loja</th>
                 <th className="text-right">À vista</th>
+                <th className="w-9">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ item, point }, index) => (
-                <tr key={`${item.id}-${index}`} className="[&>td]:border-b [&>td]:border-line [&>td]:py-2 [&>td]:pr-3">
+              {rows.map(({ item, point }) => (
+                <tr key={point.id} className="[&>td]:border-b [&>td]:border-line [&>td]:py-2 [&>td]:pr-3">
                   <td>{formatDate(point.collectedAt)}</td>
                   <td>
                     {item.label}
@@ -215,6 +220,13 @@ export function PriceHistoryChart({ series, start, end }: PriceHistoryChartProps
                     {!point.inStock && <span className="text-muted"> (sem estoque)</span>}
                   </td>
                   <td className="text-right">{formatPrice(point.cashPrice)}</td>
+                  <td className="py-1! pr-0!">
+                    <DeletePriceButton
+                      listingId={item.id}
+                      priceId={point.id}
+                      description={`${formatPrice(point.cashPrice)} de ${item.label} em ${formatDate(point.collectedAt)}`}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

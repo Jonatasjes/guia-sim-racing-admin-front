@@ -159,6 +159,7 @@ export async function getPriceHistory(productId: string, days: number): Promise<
         listingId: series.listingId ?? "",
         sellerName: series.sellerName ?? "",
         points: (series.prices ?? []).map((price) => ({
+          id: price.id ?? "",
           collectedAt: price.collectedAt ?? "",
           cashPrice: price.cashPrice ?? 0,
           inStock: price.inStock ?? true,

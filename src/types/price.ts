@@ -57,7 +57,7 @@ export type ListingRow = {
 
 export type ProductPrices = ProductPricing & { listings: ListingRow[] };
 
-export type PricePoint = { collectedAt: string; cashPrice: number; inStock: boolean; soldBy: string | null };
+export type PricePoint = { id: string; collectedAt: string; cashPrice: number; inStock: boolean; soldBy: string | null };
 
 /** Histórico de um anúncio: uma linha do gráfico. */
 export type PriceSeries = { listingId: string; sellerName: string; points: PricePoint[] };
