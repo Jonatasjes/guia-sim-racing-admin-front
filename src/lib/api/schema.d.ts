@@ -1624,6 +1624,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{id}/listings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lança os preços do produto em várias lojas de uma vez, criando os anúncios que faltam.
+         * @description A loja vem pelo nome e precisa estar cadastrada; o anúncio que já existe é reconhecido pelo link. Com
+         *     dryRun true, só confere: devolve o que aconteceria em cada linha, sem gravar. Com false, grava tudo
+         *     ou, se alguma linha tiver erro, nada. Anúncios que não vieram não mudam.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do produto. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestImportListingsJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestImportListingsJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestImportListingsJson"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseImportedListingJson"][];
+                        "application/json; ver=1.0": components["schemas"]["ResponseImportedListingJson"][];
+                        "text/json; ver=1.0": components["schemas"]["ResponseImportedListingJson"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{id}/images": {
         parameters: {
             query?: never;
@@ -2220,6 +2297,8 @@ export interface components {
         /** @enum {string} */
         HandbrakeSensor: "Potentiometer" | "Hall" | "LoadCell";
         /** @enum {string} */
+        ImportedListingStatus: "New" | "Existing" | "Invalid";
+        /** @enum {string} */
         ListingStatus: "Current" | "Suspicious" | "OutOfStock" | "Outdated" | "NoPrice" | "Inactive";
         /** @enum {string} */
         MountType: "DeskClamp" | "Bottom" | "Front" | "Side";
@@ -2268,6 +2347,24 @@ export interface components {
             hasReview?: boolean | null;
             hasTargetLevel?: boolean | null;
             isActive?: boolean | null;
+        };
+        RequestImportListingJson: {
+            /** Format: int32 */
+            line?: number;
+            store?: string | null;
+            url?: string | null;
+            affiliateUrl?: string | null;
+            soldBy?: string | null;
+            /** Format: double */
+            cashPrice?: number;
+            /** Format: double */
+            installmentPrice?: number | null;
+            /** Format: int32 */
+            installmentCount?: number | null;
+        };
+        RequestImportListingsJson: {
+            dryRun: boolean;
+            rows?: components["schemas"]["RequestImportListingJson"][] | null;
         };
         RequestListingJson: {
             /** Format: uuid */
@@ -2530,6 +2627,15 @@ export interface components {
             updated?: number;
             /** Format: int32 */
             removed?: number;
+        };
+        ResponseImportedListingJson: {
+            /** Format: int32 */
+            line?: number;
+            status?: components["schemas"]["ImportedListingStatus"];
+            sellerName?: string | null;
+            soldBy?: string | null;
+            isInactive?: boolean;
+            errors?: string[] | null;
         };
         ResponseListingJson: {
             /** Format: uuid */

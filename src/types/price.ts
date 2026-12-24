@@ -108,4 +108,32 @@ export type PriceInput = {
   collectedAt: string | null;
 };
 
+/** Linha da planilha de preços já lida, com o que faltou ou não deu para entender. */
+export type SheetRow = {
+  line: number;
+  store: string;
+  soldBy: string;
+  url: string;
+  affiliateUrl: string | null;
+  cashPrice: number | null;
+  installmentPrice: number | null;
+  installmentCount: number | null;
+  /** Por que a linha fica de fora sem ser um erro (sem link ou sem preço). */
+  skipped: string | null;
+  errors: string[];
+};
+
+export type ImportedListing = {
+  line: number;
+  status: S["ImportedListingStatus"];
+  /** Null se a loja não estiver cadastrada. */
+  sellerName: string | null;
+  soldBy: string | null;
+  /** O anúncio existe, mas está desativado, e continua assim. */
+  isInactive: boolean;
+  errors: string[];
+};
+
+export type ImportListingsState = { status: "success"; rows: ImportedListing[] } | { status: "error"; errors: string[] };
+
 export type PriceActionState = { status: "success" } | { status: "error"; errors: string[] };

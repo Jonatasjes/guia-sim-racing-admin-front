@@ -6,7 +6,7 @@ import { Suspense } from "react";
 
 import { ButtonLink, Card, Heading, Skeleton, TextLink } from "@/components/atoms";
 import { Breadcrumb, EmptyState, ErrorAlert, ProductThumbnail, RefreshButton, StatePanel, StatTile } from "@/components/molecules";
-import { ListingButton, ListingTable, PriceHistoryChart, type ChartSeries } from "@/components/organisms";
+import { ImportListingsButton, ListingButton, ListingTable, PriceHistoryChart, type ChartSeries } from "@/components/organisms";
 import { env } from "@/lib/config/env";
 import { HISTORY_PERIODS, historyPeriodOf } from "@/lib/prices/filters";
 import { formatPrice, formatShipping, formatSoldBy } from "@/lib/prices/format";
@@ -114,7 +114,10 @@ async function ProductPricesWorkspace({ params, searchParams }: Pick<Props, "par
             <TextLink href={`/admin/produtos/${product.id}`}>Ver produto</TextLink>
           </p>
         </div>
-        <ListingButton productId={product.id} productName={product.name} sellers={activeSellers} />
+        <div className="flex flex-wrap items-center gap-2">
+          <ImportListingsButton productId={product.id} productName={product.name} />
+          <ListingButton productId={product.id} productName={product.name} sellers={activeSellers} />
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 max-sm:grid-cols-1">

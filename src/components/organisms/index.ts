@@ -17,6 +17,7 @@ export { DeletePriceButton } from "./delete-price-button";
 export { DeleteProductButton } from "./delete-product-button";
 export { ImportCatalogForm } from "./import-catalog-form";
 export { ImportGuide } from "./import-guide";
+export { ImportListingsButton } from "./import-listings-button";
 export { ListingButton } from "./listing-button";
 export { ListingTable } from "./listing-table";
 export { OverviewSectionBody } from "./overview-section-body";
