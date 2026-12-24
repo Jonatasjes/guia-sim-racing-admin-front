@@ -9,7 +9,7 @@ import { Breadcrumb, EmptyState, ErrorAlert, ProductThumbnail, RefreshButton, St
 import { ListingButton, ListingTable, PriceHistoryChart, type ChartSeries } from "@/components/organisms";
 import { env } from "@/lib/config/env";
 import { HISTORY_PERIODS, historyPeriodOf } from "@/lib/prices/filters";
-import { formatPrice, formatShipping } from "@/lib/prices/format";
+import { formatPrice, formatShipping, formatSoldBy } from "@/lib/prices/format";
 import { getPriceHistory, getProductPrices, getSellers } from "@/lib/prices/queries";
 import { isUuid } from "@/lib/products/compatibility";
 import type { ListingRow, PriceSeries } from "@/types/price";
@@ -87,6 +87,12 @@ async function ProductPricesWorkspace({ params, searchParams }: Pick<Props, "par
   const { product, bestPrice, averagePrice, sellerCount, listings } = result.data;
   const activeSellers = sellers?.status === "ok" ? sellers.data.filter((seller) => seller.isActive).map(({ id, name }) => ({ id, name })) : [];
 
+  const bestPriceHint = bestPrice
+    ? [bestPrice.sellerName, formatSoldBy(bestPrice.sellerName, bestPrice.soldBy), formatShipping(bestPrice.shippingPrice)]
+        .filter(Boolean)
+        .join(" · ")
+    : "Nenhum anúncio válido no momento";
+
   // Só os anúncios atuais entram na média; as outras lojas aparecem na tabela, mas fora da conta.
   const countedSellers = new Set(listings.filter((listing) => listing.status === "Current").map((listing) => listing.sellerId)).size;
   const averageHint =
@@ -116,7 +122,7 @@ async function ProductPricesWorkspace({ params, searchParams }: Pick<Props, "par
           label="Melhor preço à vista"
           value={bestPrice ? formatPrice(bestPrice.cashPrice) : "—"}
           icon={<PriceTag aria-hidden strokeWidth={1.75} />}
-          hint={bestPrice ? `${bestPrice.sellerName} · ${formatShipping(bestPrice.shippingPrice)}` : "Nenhum anúncio válido no momento"}
+          hint={bestPriceHint}
         />
         <StatTile
           label="Média entre as lojas"
@@ -190,7 +196,8 @@ function PriceHistory({ history, listings, days }: { history: PriceSeries[]; lis
         id: item.listingId,
         label: repeated > 1 ? `${item.sellerName} (${repeated})` : item.sellerName,
         colorIndex: order.indexOf(item.listingId),
-        points: item.points,
+        // Só o que precisa aparecer: o próprio site vendendo não é informação nova.
+        points: item.points.map((point) => ({ ...point, soldBy: formatSoldBy(item.sellerName, point.soldBy) })),
       };
     });
   const series = all.filter((item) => item.colorIndex >= 0 && item.colorIndex < MAX_SERIES);

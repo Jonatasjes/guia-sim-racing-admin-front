@@ -4,12 +4,15 @@ import type { ProductRow, ProductType } from "./product";
 
 type S = components["schemas"];
 
+export type SellerType = S["SellerType"];
 export type ListingStatus = S["ListingStatus"];
 export type ApiProductPricing = S["ResponseProductPricingJson"];
 export type ApiListing = S["ResponseListingJson"];
 
 export type BestPrice = {
   sellerName: string;
+  /** Quem vende no marketplace. Null em loja própria. */
+  soldBy: string | null;
   url: string;
   cashPrice: number;
   /** 0 é frete grátis; null é frete desconhecido. */
@@ -34,6 +37,7 @@ export type ListingRow = {
   id: string;
   sellerId: string;
   sellerName: string;
+  sellerType: SellerType;
   url: string;
   sellerProductCode: string;
   isActive: boolean;
@@ -46,12 +50,14 @@ export type ListingRow = {
     installmentCount: number | null;
     shippingPrice: number | null;
     inStock: boolean;
+    /** Quem vende no marketplace. Null em loja própria. */
+    soldBy: string | null;
   } | null;
 };
 
 export type ProductPrices = ProductPricing & { listings: ListingRow[] };
 
-export type PricePoint = { collectedAt: string; cashPrice: number; inStock: boolean };
+export type PricePoint = { collectedAt: string; cashPrice: number; inStock: boolean; soldBy: string | null };
 
 /** Histórico de um anúncio: uma linha do gráfico. */
 export type PriceSeries = { listingId: string; sellerName: string; points: PricePoint[] };
@@ -68,6 +74,7 @@ export type SellerRow = {
   id: string;
   name: string;
   websiteUrl: string;
+  type: SellerType;
   isActive: boolean;
   listingCount: number;
   outdatedCount: number;
@@ -85,7 +92,7 @@ export type PriceFilters = {
 };
 
 /** O que os formulários enviam para salvar. */
-export type SellerInput = { name: string; websiteUrl: string; isActive: boolean };
+export type SellerInput = { name: string; websiteUrl: string; type: SellerType; isActive: boolean };
 export type ListingInput = { sellerId: string; url: string; sellerProductCode: string; isActive: boolean };
 export type PriceInput = {
   cashPrice: number;
@@ -93,6 +100,8 @@ export type PriceInput = {
   installmentCount: number | null;
   shippingPrice: number | null;
   inStock: boolean;
+  /** Obrigatório em marketplace; null em loja própria. */
+  soldBy: string | null;
   /** ISO com fuso; null é agora. */
   collectedAt: string | null;
 };

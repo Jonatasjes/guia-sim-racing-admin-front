@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Tag, TextLink } from "@/components/atoms";
 import { EmptyState } from "@/components/molecules";
 import { formatDate, formatDaysAgo } from "@/lib/prices/format";
+import { SELLER_TYPE_LABELS } from "@/lib/prices/labels";
 import type { SellerRow } from "@/types/price";
 
 import { SellerButton } from "./seller-button";
@@ -26,6 +27,7 @@ export function SellerTable({ sellers }: { sellers: SellerRow[] }) {
         <thead>
           <tr className="bg-sub text-left text-xs text-muted [&>th]:border-b [&>th]:border-line [&>th]:px-2 [&>th]:py-2.5 [&>th]:font-medium">
             <th className="pl-3.5!">Loja</th>
+            <th>Tipo</th>
             <th>Situação</th>
             <th className="text-right">Anúncios</th>
             <th className="text-right">Desatualizados</th>
@@ -46,6 +48,7 @@ export function SellerTable({ sellers }: { sellers: SellerRow[] }) {
                   </TextLink>
                 )}
               </td>
+              <td>{SELLER_TYPE_LABELS[seller.type]}</td>
               <td>{seller.isActive ? <Tag tone="success">Ativa</Tag> : <Tag>Desativada</Tag>}</td>
               <td className="text-right">
                 {seller.listingCount > 0 && seller.isActive ? (

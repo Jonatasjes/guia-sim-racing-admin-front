@@ -5,10 +5,12 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 
 import { saveSeller } from "@/actions/save-seller";
 import { Button, Checkbox, IconButton } from "@/components/atoms";
-import { Dialog, ErrorAlert, TextField } from "@/components/molecules";
-import type { SellerRow } from "@/types/price";
+import { Dialog, ErrorAlert, TextField, fieldClassName } from "@/components/molecules";
+import { SELLER_TYPE_LABELS } from "@/lib/prices/labels";
+import { toOptions } from "@/lib/products/labels";
+import type { SellerRow, SellerType } from "@/types/price";
 
-/** "Cadastrar loja" ou o lápis de editar, com o diálogo de nome, site e situação. */
+/** "Cadastrar loja" ou o lápis de editar, com o diálogo de nome, site, tipo e situação. */
 export function SellerButton({ seller }: { seller?: SellerRow }) {
   const [open, setOpen] = useState(false);
 
@@ -33,6 +35,7 @@ function SellerDialog({ seller, onClose }: { seller?: SellerRow; onClose: () => 
   const formId = useId();
   const [name, setName] = useState(seller?.name ?? "");
   const [websiteUrl, setWebsiteUrl] = useState(seller?.websiteUrl ?? "");
+  const [type, setType] = useState<SellerType>(seller?.type ?? "Store");
   const [isActive, setIsActive] = useState(seller?.isActive ?? true);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, startSaving] = useTransition();
@@ -40,7 +43,7 @@ function SellerDialog({ seller, onClose }: { seller?: SellerRow; onClose: () => 
   function submit(event: FormEvent) {
     event.preventDefault();
     startSaving(async () => {
-      const result = await saveSeller(seller?.id ?? null, { name, websiteUrl, isActive });
+      const result = await saveSeller(seller?.id ?? null, { name, websiteUrl, type, isActive });
       if (result.status === "error") setErrors(result.errors);
       else onClose();
     });
@@ -73,6 +76,29 @@ function SellerDialog({ seller, onClose }: { seller?: SellerRow; onClose: () => 
           value={websiteUrl}
           onChange={(event) => setWebsiteUrl(event.target.value)}
         />
+        <div>
+          <label htmlFor={`${formId}-type`} className="mb-1.5 block text-sm font-semibold">
+            Tipo
+          </label>
+          <select
+            id={`${formId}-type`}
+            aria-describedby={`${formId}-type-note`}
+            value={type}
+            onChange={(event) => setType(event.target.value as SellerType)}
+            className={fieldClassName}
+          >
+            {toOptions(SELLER_TYPE_LABELS).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p id={`${formId}-type-note`} className="mt-1 text-xs text-muted">
+            {type === "Marketplace"
+              ? "Aceita outros vendedores, como Mercado Livre, Amazon e KaBuM. Cada preço informa quem vende."
+              : "Só vende produto dela."}
+          </p>
+        </div>
         {seller && (
           <div>
             <Checkbox label="Loja ativa" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />

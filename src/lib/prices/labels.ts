@@ -1,4 +1,9 @@
-import type { ListingStatus, PriceSituation } from "@/types/price";
+import type { ListingStatus, PriceSituation, SellerType } from "@/types/price";
+
+export const SELLER_TYPE_LABELS: Record<SellerType, string> = {
+  Store: "Loja própria",
+  Marketplace: "Marketplace",
+};
 
 export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   Current: "Atual",

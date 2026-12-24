@@ -64,6 +64,6 @@ Regras:
 
 `/admin/catalogo/importar` envia a planilha do catálogo para `POST /api/v1/catalog/import`.
 
-`/admin/precos` mostra o melhor preço e a média de cada produto; `/admin/precos/{id}` tem os anúncios, o lançamento de preço à mão e o histórico; `/admin/vendedores` cadastra as lojas. As regras (melhor preço, média, desatualizado, suspeito) ficam na API.
+`/admin/precos` mostra o melhor preço e a média de cada produto; `/admin/precos/{id}` tem os anúncios, o lançamento de preço à mão e o histórico; `/admin/lojas` cadastra as lojas e os marketplaces (nestes, cada preço informa quem vende). As regras (melhor preço, média, desatualizado, suspeito) ficam na API.
 
 Ainda não existe login, então as telas de admin só funcionam com `ADMIN_ENABLED=true`. A Server Action também checa essa flag, porque Server Actions podem ser chamadas diretamente. Em produção deixe `false` até a autenticação entrar. Como a página é pré-renderizada, o valor da flag vale a partir do build.

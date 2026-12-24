@@ -7,7 +7,7 @@ import { confirmPrice } from "@/actions/confirm-price";
 import { saveListing } from "@/actions/save-listing";
 import { IconButton, Tag, TextLink } from "@/components/atoms";
 import { EmptyState, ErrorAlert } from "@/components/molecules";
-import { formatDate, formatPrice, formatShipping } from "@/lib/prices/format";
+import { formatDate, formatPrice, formatShipping, formatSoldBy } from "@/lib/prices/format";
 import { LISTING_STATUS_LABELS, LISTING_STATUS_TONES } from "@/lib/prices/labels";
 import type { ListingRow, PriceActionState } from "@/types/price";
 
@@ -67,6 +67,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
           <tbody className="tabular-nums">
             {listings.map((listing) => {
               const { price } = listing;
+              const soldBy = price && formatSoldBy(listing.sellerName, price.soldBy);
 
               return (
                 <tr key={listing.id} className="hover:bg-background [&:not(:last-child)>td]:border-b [&>td]:border-line [&>td]:px-2 [&>td]:py-2.5">
@@ -74,6 +75,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                     <TextLink href={listing.url} external className="font-semibold">
                       {listing.sellerName}
                     </TextLink>
+                    {soldBy && <span className="mt-0.5 block max-w-[220px] whitespace-normal text-xs text-muted">{soldBy}</span>}
                     {listing.sellerProductCode && <span className="mt-0.5 block font-mono text-xs text-muted">{listing.sellerProductCode}</span>}
                   </td>
                   <td className="text-right">
@@ -120,7 +122,14 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                   <td>{price ? formatDate(price.collectedAt) : <span className="text-muted">—</span>}</td>
                   <td className="pr-3!">
                     <div className="flex items-center justify-end gap-1">
-                      {listing.status !== "Inactive" && <AddPriceButton listingId={listing.id} sellerName={listing.sellerName} />}
+                      {listing.status !== "Inactive" && (
+                        <AddPriceButton
+                          listingId={listing.id}
+                          sellerName={listing.sellerName}
+                          isMarketplace={listing.sellerType === "Marketplace"}
+                          lastSoldBy={price?.soldBy ?? null}
+                        />
+                      )}
                       <ListingButton productId={productId} productName={productName} sellers={sellers} listing={listing} />
                       <IconButton
                         label={`${listing.isActive ? "Desativar" : "Reativar"} anúncio de ${listing.sellerName}`}

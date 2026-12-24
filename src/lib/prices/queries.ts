@@ -31,6 +31,7 @@ function toPricing(item: ApiProductPricing): ProductPricing {
     bestPrice: item.bestPrice
       ? {
           sellerName: item.bestPrice.sellerName ?? "",
+          soldBy: item.bestPrice.soldBy ?? null,
           url: item.bestPrice.url ?? "",
           cashPrice: item.bestPrice.cashPrice ?? 0,
           shippingPrice: item.bestPrice.shippingPrice ?? null,
@@ -49,6 +50,7 @@ function toListing(item: ApiListing): ListingRow {
     id: item.id ?? "",
     sellerId: item.sellerId ?? "",
     sellerName: item.sellerName ?? "",
+    sellerType: item.sellerType ?? "Store",
     url: item.url ?? "",
     sellerProductCode: item.sellerProductCode ?? "",
     isActive: item.isActive ?? true,
@@ -62,6 +64,7 @@ function toListing(item: ApiListing): ListingRow {
           installmentCount: item.latestPrice.installmentCount ?? null,
           shippingPrice: item.latestPrice.shippingPrice ?? null,
           inStock: item.latestPrice.inStock ?? true,
+          soldBy: item.latestPrice.soldBy ?? null,
         }
       : null,
   };
@@ -159,6 +162,7 @@ export async function getPriceHistory(productId: string, days: number): Promise<
           collectedAt: price.collectedAt ?? "",
           cashPrice: price.cashPrice ?? 0,
           inStock: price.inStock ?? true,
+          soldBy: price.soldBy ?? null,
         })),
       })),
     };
@@ -181,6 +185,7 @@ export async function getSellers(): Promise<Result<SellerRow[]>> {
         id: seller.id ?? "",
         name: seller.name ?? "",
         websiteUrl: seller.websiteUrl ?? "",
+        type: seller.type ?? "Store",
         isActive: seller.isActive ?? true,
         listingCount: seller.listingCount ?? 0,
         outdatedCount: seller.outdatedCount ?? 0,

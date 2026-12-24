@@ -11,7 +11,7 @@ import { env } from "@/lib/config/env";
 import { getSellers } from "@/lib/prices/queries";
 
 export const metadata: Metadata = {
-  title: "Vendedores",
+  title: "Lojas",
   robots: { index: false },
 };
 
@@ -22,8 +22,8 @@ export default function SellersPage() {
     <>
       <PageHeader
         breadcrumb={["Administração"]}
-        title="Vendedores"
-        description="As lojas de onde vêm os preços, com quantos anúncios cada uma tem e quando foi a última coleta."
+        title="Lojas"
+        description="As lojas e os marketplaces de onde vêm os preços, com quantos anúncios cada uma tem e quando foi a última coleta."
         aside={<SellerButton />}
       />
       <Card className="mt-[27px]">

@@ -33,7 +33,7 @@ export function Dialog({ open, title, subtitle, children, actions, onClose, size
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
-      className={`m-auto max-h-[90vh] ${size === "lg" ? "w-[min(590px,calc(100%-32px))]" : "w-[min(440px,calc(100%-40px))]"} rounded-xl border border-line bg-surface p-[23px] text-foreground shadow-[0_15px_50px_#0003] backdrop:bg-black/45`}
+      className={`m-auto max-h-[90vh] ${size === "lg" ? "w-[min(590px,calc(100%-32px))]" : "w-[min(440px,calc(100%-40px))]"} whitespace-normal rounded-xl border border-line bg-surface p-[23px] text-left text-foreground shadow-[0_15px_50px_#0003] backdrop:bg-black/45`}
     >
       <h2 id={titleId} className={`${subtitle ? "mb-1" : "mb-2.5"} text-xl font-[650] tracking-[-0.025em]`}>
         {title}

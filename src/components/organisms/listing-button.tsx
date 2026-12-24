@@ -102,8 +102,8 @@ function ListingDialog({ productId, productName, sellers, listing, onClose }: Li
           </select>
           <p className="mt-1 text-xs text-muted">
             A loja não está na lista?{" "}
-            <Link href="/admin/vendedores" className="underline underline-offset-[3px]">
-              Cadastre em Vendedores
+            <Link href="/admin/lojas" className="underline underline-offset-[3px]">
+              Cadastre em Lojas
             </Link>
           </p>
         </div>

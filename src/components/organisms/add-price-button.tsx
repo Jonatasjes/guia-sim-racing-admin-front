@@ -7,7 +7,14 @@ import { Button, Checkbox } from "@/components/atoms";
 import { Dialog, ErrorAlert, TextField } from "@/components/molecules";
 import { parsePrice, toDay } from "@/lib/prices/format";
 
-type AddPriceButtonProps = { listingId: string; sellerName: string };
+type AddPriceButtonProps = {
+  listingId: string;
+  sellerName: string;
+  /** Em marketplace, o formulário pede quem vende. */
+  isMarketplace: boolean;
+  /** Quem vendia no último preço, para já vir preenchido. */
+  lastSoldBy: string | null;
+};
 
 /** "Lançar preço" com o diálogo para digitar o preço visto na loja. */
 export function AddPriceButton(props: AddPriceButtonProps) {
@@ -23,13 +30,14 @@ export function AddPriceButton(props: AddPriceButtonProps) {
   );
 }
 
-function AddPriceDialog({ listingId, sellerName, onClose }: AddPriceButtonProps & { onClose: () => void }) {
+function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onClose }: AddPriceButtonProps & { onClose: () => void }) {
   const formId = useId();
   const [today] = useState(() => toDay(new Date()));
   const [cash, setCash] = useState("");
   const [installment, setInstallment] = useState("");
   const [count, setCount] = useState("");
   const [shipping, setShipping] = useState("");
+  const [soldBy, setSoldBy] = useState(lastSoldBy ?? "");
   const [inStock, setInStock] = useState(true);
   const [day, setDay] = useState(today);
   const [errors, setErrors] = useState<string[]>([]);
@@ -42,7 +50,7 @@ function AddPriceDialog({ listingId, sellerName, onClose }: AddPriceButtonProps 
   const shippingError = invalid(shipping, values.shipping);
   const incomplete = Boolean(installment.trim()) !== Boolean(count.trim());
 
-  const valid = Boolean(values.cash) && !installmentError && !shippingError && !incomplete && day !== "" && day <= today;
+  const valid = Boolean(values.cash) && !installmentError && !shippingError && !incomplete && day !== "" && day <= today && (!isMarketplace || soldBy.trim() !== "");
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -56,6 +64,7 @@ function AddPriceDialog({ listingId, sellerName, onClose }: AddPriceButtonProps 
         installmentCount: count.trim() ? Number(count) : null,
         shippingPrice: values.shipping,
         inStock,
+        soldBy: isMarketplace ? soldBy.trim() : null,
         // Hoje vale a hora atual; num dia passado, meio-dia de Brasília.
         collectedAt: day === today ? null : `${day}T12:00:00-03:00`,
       });
@@ -94,6 +103,16 @@ function AddPriceDialog({ listingId, sellerName, onClose }: AddPriceButtonProps 
           onChange={(event) => setCash(event.target.value)}
           error={cashError}
         />
+        {isMarketplace && (
+          <TextField
+            label="Vendido por"
+            hint={`Quem vende em ${sellerName}. Se for o próprio site, coloque ${sellerName}.`}
+            className="col-span-full"
+            maxLength={100}
+            value={soldBy}
+            onChange={(event) => setSoldBy(event.target.value)}
+          />
+        )}
         <TextField
           label="Total parcelado (R$, opcional)"
           inputMode="decimal"

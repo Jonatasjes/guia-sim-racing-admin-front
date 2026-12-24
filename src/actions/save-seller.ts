@@ -14,7 +14,12 @@ export async function saveSeller(id: string | null, input: SellerInput): Promise
     return { status: "error", errors: ["Área administrativa desativada."] };
   }
 
-  const body = { name: input.name.trim(), websiteUrl: input.websiteUrl.trim() || null, isActive: input.isActive };
+  const body = {
+    name: input.name.trim(),
+    websiteUrl: input.websiteUrl.trim() || null,
+    type: input.type,
+    isActive: input.isActive,
+  };
 
   try {
     const { error, response } = id

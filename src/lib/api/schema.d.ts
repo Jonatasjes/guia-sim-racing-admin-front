@@ -737,7 +737,8 @@ export interface paths {
         /**
          * Acrescenta um preço ao histórico do anúncio.
          * @description Vale para o lançamento à mão e para a coleta automática. O preço atual é o de collectedAt mais
-         *     recente, então dá para lançar preços antigos sem mudar o atual.
+         *     recente, então dá para lançar preços antigos sem mudar o atual. Em marketplace, soldBy é obrigatório;
+         *     em loja própria, é ignorado.
          */
         post: {
             parameters: {
@@ -813,7 +814,7 @@ export interface paths {
         /**
          * Confirma que o preço atual do anúncio está certo, para ele deixar de ser suspeito.
          * @description O preço passa a contar no melhor preço e na média. A confirmação continua valendo nas próximas
-         *     coletas enquanto o preço for o mesmo.
+         *     coletas enquanto o preço e o vendedor forem os mesmos.
          */
         post: {
             parameters: {
@@ -2067,12 +2068,14 @@ export interface components {
             /** Format: double */
             shippingPrice?: number | null;
             inStock?: boolean;
+            soldBy?: string | null;
             /** Format: date-time */
             collectedAt?: string | null;
         };
         RequestSellerJson: {
             name?: string | null;
             websiteUrl?: string | null;
+            type?: components["schemas"]["SellerType"];
             isActive?: boolean;
         };
         RequestUpdateProductNotesJson: {
@@ -2093,6 +2096,7 @@ export interface components {
             /** Format: uuid */
             sellerId?: string;
             sellerName?: string | null;
+            soldBy?: string | null;
             url?: string | null;
             /** Format: double */
             cashPrice?: number;
@@ -2311,6 +2315,7 @@ export interface components {
             /** Format: uuid */
             sellerId?: string;
             sellerName?: string | null;
+            sellerType?: components["schemas"]["SellerType"];
             url?: string | null;
             sellerProductCode?: string | null;
             isActive?: boolean;
@@ -2356,6 +2361,7 @@ export interface components {
             /** Format: double */
             shippingPrice?: number | null;
             inStock?: boolean;
+            soldBy?: string | null;
             isConfirmed?: boolean;
         };
         ResponsePriceSummaryJson: {
@@ -2492,6 +2498,7 @@ export interface components {
             id?: string;
             name?: string | null;
             websiteUrl?: string | null;
+            type?: components["schemas"]["SellerType"];
             isActive?: boolean;
             /** Format: int32 */
             listingCount?: number;
@@ -2542,6 +2549,8 @@ export interface components {
             mountTypes?: components["schemas"]["MountType"][] | null;
             hasDisplay?: boolean;
         };
+        /** @enum {string} */
+        SellerType: "Store" | "Marketplace";
         /** @enum {string} */
         ShifterMechanism: "Spring" | "PlanetaryGear";
         /** @enum {string} */

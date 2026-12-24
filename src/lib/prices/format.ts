@@ -18,6 +18,15 @@ export function formatShipping(value: number | null) {
   return value === 0 ? "Frete grátis" : `+ ${formatPrice(value)} de frete`;
 }
 
+/**
+ * "vendido por Fulano", ou null quando não há o que mostrar: loja própria, vendedor não informado ou o
+ * próprio site vendendo.
+ */
+export function formatSoldBy(sellerName: string, soldBy: string | null) {
+  if (!soldBy || soldBy.localeCompare(sellerName, "pt-BR", { sensitivity: "base" }) === 0) return null;
+  return `vendido por ${soldBy}`;
+}
+
 /** "Hoje", "Ontem" ou "Há 5 dias", contando dias do calendário de Brasília. */
 export function formatDaysAgo(iso: string, now = new Date()) {
   const days = Math.round((Date.parse(toDay(now)) - Date.parse(toDay(new Date(iso)))) / 86_400_000);

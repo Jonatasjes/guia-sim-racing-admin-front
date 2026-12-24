@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button, Tag } from "@/components/atoms";
 import { EmptyState, Pagination, ProductThumbnail } from "@/components/molecules";
 import { PRICE_PAGE_SIZE_OPTIONS } from "@/lib/prices/filters";
-import { formatDate, formatPrice } from "@/lib/prices/format";
+import { formatDate, formatPrice, formatSoldBy } from "@/lib/prices/format";
 import { usePriceFilters } from "@/lib/prices/use-price-filters";
 import { PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
 import type { PricePage } from "@/types/price";
@@ -14,6 +14,11 @@ import type { PricePage } from "@/types/price";
 export type PriceResultsProps = { status: "ok"; data: PricePage } | { status: "error"; errors: string[] };
 
 const none = <span className="text-muted">—</span>;
+
+function SoldBy({ sellerName, soldBy }: { sellerName: string; soldBy: string | null }) {
+  const text = formatSoldBy(sellerName, soldBy);
+  return text && <span className="ml-auto block max-w-[180px] truncate text-xs text-muted" title={text}>{text}</span>;
+}
 
 /** Tabela da visão geral de preços, com paginação e os estados vazios. */
 export function PriceResults(props: PriceResultsProps) {
@@ -99,6 +104,7 @@ export function PriceResults(props: PriceResultsProps) {
                     <>
                       <span className="block font-semibold">{formatPrice(pricing.bestPrice.cashPrice)}</span>
                       <span className="block text-xs text-muted">{pricing.bestPrice.sellerName}</span>
+                      <SoldBy sellerName={pricing.bestPrice.sellerName} soldBy={pricing.bestPrice.soldBy} />
                     </>
                   ) : (
                     none

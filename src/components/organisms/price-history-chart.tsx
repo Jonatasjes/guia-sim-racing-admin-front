@@ -11,6 +11,7 @@ export type ChartSeries = {
   label: string;
   /** Posição fixa na paleta: a cor segue o anúncio, não a ordem de exibição. */
   colorIndex: number;
+  /** Aqui soldBy já vem como texto pronto ("vendido por Fulano"). */
   points: PricePoint[];
 };
 
@@ -184,6 +185,7 @@ export function PriceHistoryChart({ series, start, end }: PriceHistoryChartProps
                   <strong className="font-semibold tabular-nums">{formatPrice(point.cashPrice)}</strong>
                   <span className="text-muted">
                     {item.label}
+                    {point.soldBy && `, ${point.soldBy}`}
                     {!point.inStock && " (sem estoque)"}
                   </span>
                 </li>
@@ -209,6 +211,7 @@ export function PriceHistoryChart({ series, start, end }: PriceHistoryChartProps
                   <td>{formatDate(point.collectedAt)}</td>
                   <td>
                     {item.label}
+                    {point.soldBy && <span className="text-muted">, {point.soldBy}</span>}
                     {!point.inStock && <span className="text-muted"> (sem estoque)</span>}
                   </td>
                   <td className="text-right">{formatPrice(point.cashPrice)}</td>
