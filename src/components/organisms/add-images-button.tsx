@@ -6,11 +6,18 @@ import { useState, useTransition } from "react";
 import { addImages, type ImagesTarget } from "@/actions/add-images";
 import { Button, type ButtonVariant } from "@/components/atoms";
 import { Dialog, ErrorAlert, ProductThumbnail } from "@/components/molecules";
-import { isHttpUrl } from "@/lib/products/detail";
 import { formatImageLink } from "@/lib/utils/format-image-link";
 
 // Mesmo limite da API (IMAGES_LIMIT).
 const MAX_IMAGES = 20;
+
+// Só o nome do arquivo que está na pasta de imagens: letras sem acento, números, ponto, hífen
+// e sublinhado, terminando numa extensão de imagem. Uma barra no começo é aceita e ignorada.
+const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(webp|png|jpe?g|gif|avif|svg)$/i;
+const cleanName = (line: string) => line.trim().replace(/^\/+/, "");
+
+/** Como a imagem é gravada no banco: o nome do arquivo com a barra na frente ("/imagem.webp"). */
+const toStoredPath = (fileName: string) => `/${fileName}`;
 
 type AddImagesButtonProps = {
   target: ImagesTarget;
@@ -22,20 +29,23 @@ type AddImagesButtonProps = {
   variant?: ButtonVariant;
 };
 
-/** Botão "Adicionar imagens" com o diálogo para colar links, conferir a ordem final e salvar. */
+/** Botão "Adicionar imagens" com o diálogo para informar os arquivos, conferir a ordem final e salvar. */
 export function AddImagesButton({ target, id, name, currentUrls, variant = "secondary" }: AddImagesButtonProps) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [serverErrors, setServerErrors] = useState<string[]>([]);
   const [saving, startSaving] = useTransition();
 
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const invalid = lines.filter((line) => !isHttpUrl(line));
-  const newUrls = [...new Set(lines.filter(isHttpUrl))].filter((url) => !currentUrls.includes(formatImageLink(url)));
+  const lines = text.split(/\r?\n/).map(cleanName).filter(Boolean);
+  const invalid = lines.filter((line) => !FILE_NAME.test(line));
+  // Nomes novos, sem repetir os da lista nem os que a peça já tem.
+  const newUrls = [...new Set(lines.filter((line) => FILE_NAME.test(line)))].filter(
+    (fileName) => !currentUrls.includes(formatImageLink(toStoredPath(fileName))),
+  );
   const total = currentUrls.length + newUrls.length;
 
   const inputError = invalid.length
-    ? "Link inválido. Use um endereço HTTP ou HTTPS completo."
+    ? `Nome de arquivo inválido: ${invalid[0]}. Use só o nome com a extensão, como imagem.webp, sem espaços, acentos ou pastas.`
     : total > MAX_IMAGES
       ? `Limite de ${MAX_IMAGES} imagens excedido (${currentUrls.length} já cadastradas).`
       : null;
@@ -46,7 +56,7 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
     setServerErrors([]);
   }
 
-  // Reordenar e remover reescreve o texto, que é a única fonte da lista de links novos.
+  // Reordenar e remover reescreve o texto, que é a única fonte da lista de arquivos novos.
   function move(index: number, offset: number) {
     const next = [...newUrls];
     [next[index], next[index + offset]] = [next[index + offset], next[index]];
@@ -59,7 +69,7 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
 
   function save() {
     startSaving(async () => {
-      const result = await addImages(target, id, newUrls);
+      const result = await addImages(target, id, newUrls.map(toStoredPath));
       if (result.status === "error") setServerErrors(result.errors);
       else close();
     });
@@ -93,18 +103,20 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
       >
         <div className="text-foreground">
           <label htmlFor={`urls-${target}-${id}`} className="mb-1.5 mt-[15px] block text-sm font-semibold">
-            Links das imagens
+            Arquivos das imagens
           </label>
           <textarea
             id={`urls-${target}-${id}`}
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder="https://exemplo.com/imagem.webp"
+            placeholder={"imagem.webp\nimagem-2.png"}
             aria-invalid={inputError ? true : undefined}
             className="min-h-[92px] w-full resize-y rounded-[7px] border border-strong bg-background p-[9px] font-mono text-sm leading-normal text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-muted"
           />
           <p className="text-xs text-muted">
-            Cole um link por linha. As imagens novas entram depois das atuais. Máximo de {MAX_IMAGES} imagens.
+            Um nome de arquivo por linha, com a extensão (ex.: <code className="font-mono">imagem.webp</code>). O arquivo precisa
+            estar na pasta <code className="font-mono">public/images</code> do site. As imagens novas entram depois das atuais.
+            Máximo de {MAX_IMAGES} imagens.
           </p>
           {inputError && (
             <p role="alert" className="mt-1.5 text-xs text-error">
@@ -125,7 +137,7 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
                   const newIndex = position - currentUrls.length;
                   return (
                     <li key={`${item.url}-${position}`} className="flex items-center gap-2 rounded-[7px] border border-line p-1.5">
-                      <ProductThumbnail src={item.isNew ? formatImageLink(item.url) : item.url} alt="" size={39} height={34} fit="contain" />
+                      <ProductThumbnail src={item.isNew ? formatImageLink(toStoredPath(item.url)) : item.url} alt="" size={39} height={34} fit="contain" />
                       <span className="min-w-0 flex-1 truncate text-xs" title={item.url}>
                         {position === 0 && <b className="font-semibold">Principal · </b>}
                         {!item.isNew && <span className="text-muted">Atual · </span>}
