@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Guia Sim Racing — Front
 
-## Getting Started
+Front em Next.js (App Router) que consome a API .NET do repositório `GuiaSimRacing`.
 
-First, run the development server:
+## Rodando localmente
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Suba a API com o perfil `https` (https://localhost:7235). O certificado de dev do .NET precisa estar confiável (`dotnet dev-certs https --trust`). Na primeira vez, o `npm run dev` exporta esse certificado para `.certs/` e roda o Node com `NODE_EXTRA_CA_CERTS` apontando pra ele (veja `scripts/with-dev-cert.mjs`).
+2. Copie `.env.example` para `.env.local` e ajuste se precisar (`.env.local` já vem pronto para dev).
+3. `npm install` e `npm run dev` → http://localhost:3000
+
+| Script | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Gera os tipos de rota do Next e roda o `tsc` |
+| `npm run api:types` | Regenera `src/lib/api/schema.d.ts` a partir do Swagger da API (a API precisa estar rodando) |
+
+## Arquitetura
+
+**Comunicação com a API: híbrido, sempre pelo servidor do Next.**
+
+- Leituras: Server Components chamam a API direto, usando `"use cache"` + `cacheLife` quando o dado pode ser compartilhado entre usuários (o projeto usa Cache Components).
+- Mutações: Server Actions (`actions/`).
+- O browser nunca chama a API .NET: a URL fica em `API_URL` (sem `NEXT_PUBLIC_`) e o client (`lib/api/client.ts`) é `server-only`. Sem CORS e sem token no JS do browser.
+- Route Handlers (`app/api/...`) entram só quando algo no client precisar de um endpoint HTTP (polling, bibliotecas de terceiros) ou quando houver login e for preciso repassar o token guardado em cookie httpOnly.
+
+**Contrato tipado a partir do Swagger.** `schema.d.ts` é gerado pelo `openapi-typescript` e o client usa `openapi-fetch`, então rota, parâmetros e respostas são checados em tempo de compilação. Mudou um endpoint na API → `npm run api:types` → o TypeScript aponta o que quebrou no front.
+
+**Componentes em Atomic Design.** A interface é montada em níveis, do menor para o maior. Cada nível só usa os níveis abaixo dele:
+
+| Nível | O que é | Exemplos |
+| --- | --- | --- |
+| `atoms` | Peças básicas, sem regra de negócio | `Button`, `ButtonLink`, `FileInput`, `Heading`, `Text`, `Alert`, `Logo`, `NavLink` |
+| `molecules` | Alguns átomos juntos, com uma função só | `FormField` (label + campo), `ErrorAlert`, `PageHeader`, `ImportSummaryTable` |
+| `organisms` | Blocos completos de uma tela, podem chamar Server Actions | `SiteHeader`, `AdminHeader`, `ImportCatalogForm` |
+| `templates` | Estrutura da página (cabeçalho + área de conteúdo), sem dados | `PublicTemplate`, `AdminTemplate` |
+| pages (`app/`) | As rotas: escolhem o template e preenchem com organismos e dados | `app/(public)/page.tsx` |
+
+O código que não é visual fica fora dos níveis:
+
+```
+src/
+  app/                         # pages e layouts (rotas do App Router)
+    (public)/                  # site público  → PublicTemplate
+    (admin)/admin/             # área admin    → AdminTemplate
+  components/
+    atoms/  molecules/  organisms/  templates/   # cada nível com um index.ts
+  actions/                     # Server Actions (mutações), ex.: import-catalog.ts
+  lib/
+    api/                       # client tipado, schema gerado, tratamento de erro
+    config/                    # variáveis de ambiente (server-only)
+  types/                       # tipos derivados do schema da API
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Regras:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Um nível só importa dos níveis abaixo (um átomo nunca importa uma molécula, uma molécula nunca importa um organismo).
+- Importe pelo `index.ts` do nível: `import { Button } from "@/components/atoms"`.
+- Átomos e moléculas não buscam dados nem chamam actions: recebem tudo por props. Quem fala com a API são as pages (leitura) e os organismos, pelas Server Actions (mutação).
+- Tipos de dados da API vêm sempre de `lib/api/schema.d.ts`, nunca escritos à mão.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Área administrativa
 
-## Learn More
+`/admin/catalogo/importar` envia a planilha do catálogo para `POST /api/v1/catalog/import`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ainda não existe login, então as telas de admin só funcionam com `ADMIN_ENABLED=true`. A Server Action também checa essa flag, porque Server Actions podem ser chamadas diretamente. Em produção deixe `false` até a autenticação entrar. Como a página é pré-renderizada, o valor da flag vale a partir do build.

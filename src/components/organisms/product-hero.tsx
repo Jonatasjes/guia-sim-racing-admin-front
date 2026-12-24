@@ -1,0 +1,59 @@
+import { Tag, Text, TextLink } from "@/components/atoms";
+import { DescriptionList, ImageGallery } from "@/components/molecules";
+import { CATALOG_STATUS_LABELS, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, TARGET_LEVEL_LABELS } from "@/lib/products/labels";
+import type { ProductDetail } from "@/types/product-detail";
+
+import { AddImagesButton } from "./add-images-button";
+import { DeleteProductButton } from "./delete-product-button";
+
+/** Topo do detalhe: galeria, identificação, dados principais e ações. */
+export function ProductHero({ product }: { product: ProductDetail }) {
+  return (
+    <div className="grid items-start gap-[17px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-7">
+      <ImageGallery
+        images={product.imageUrls}
+        alt={product.name}
+        note={product.usesComponentImages && !product.singleComponent ? "Usando as imagens dos componentes" : undefined}
+      />
+
+      <div>
+        <h1 className="text-[32px] font-[650] leading-[1.2] tracking-[-0.055em] max-sm:text-[27px]">{product.name}</h1>
+        <p className="mt-[5px] font-mono text-[13px] text-muted">{product.sku}</p>
+        <div className="mb-[13px] mt-[9px] flex gap-1.5">
+          <Tag>{PRODUCT_TYPE_LABELS[product.productType]}</Tag>
+          <Tag>{CATALOG_STATUS_LABELS[product.status]}</Tag>
+        </div>
+
+        <DescriptionList
+          items={[
+            { label: "Marca / modelo", value: `${product.brand} / ${product.model}` },
+            { label: "Série", value: product.series ?? "Não informada" },
+            {
+              label: "Plataformas",
+              value: product.platforms.map((platform) => PLATFORM_LABELS[platform]).join(", ") || "Não informado",
+            },
+            { label: "Conexões", value: product.connections },
+            { label: "Peso", value: product.weight },
+            { label: "Nível indicado", value: product.targetLevel ? TARGET_LEVEL_LABELS[product.targetLevel] : "Não informado" },
+          ]}
+        />
+
+        {product.levelNotes && (
+          <Text size="xs" muted className="mt-2.5">
+            {product.levelNotes}
+          </Text>
+        )}
+
+        <div className="mt-[15px] flex flex-wrap items-center gap-2">
+          <AddImagesButton {...product.imagesTarget} variant="primary" />
+          <DeleteProductButton id={product.id} name={product.name} />
+          {product.url && (
+            <TextLink href={product.url} external className="text-[13px] md:ml-auto">
+              Ver anúncio
+            </TextLink>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

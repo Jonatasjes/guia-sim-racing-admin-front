@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* O tema vem do atributo data-theme no <html> (ver src/lib/theme.ts), não só do sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --background: #fafafa;
+  --surface: #ffffff;
+  --sub: #f4f4f5;
+  --foreground: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --strong: #d4d4d8;
+  --success: #166534;
+  --success-bg: #f0fdf4;
+  --success-line: #bbf7d0;
+  --error: #b91c1c;
+  --error-bg: #fef2f2;
+  --error-line: #fecaca;
+  --warn: #a16207;
+  --warn-bg: #fffbeb;
+  --card-shadow: 0 1px 2px #00000008;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111113;
+  --surface: #18181b;
+  --sub: #202024;
+  --foreground: #fafafa;
+  --muted: #a1a1aa;
+  --line: #303036;
+  --strong: #424249;
+  --success: #86efac;
+  --success-bg: #14251b;
+  --success-line: #24543a;
+  --error: #fca5a5;
+  --error-bg: #301a1c;
+  --error-line: #693238;
+  --warn: #fcd34d;
+  --warn-bg: #292315;
+  --card-shadow: 0 1px 2px #00000033;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-sub: var(--sub);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-strong: var(--strong);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-line: var(--success-line);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-error-line: var(--error-line);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --shadow-card: var(--card-shadow);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
+
+  @keyframes indeterminate {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}

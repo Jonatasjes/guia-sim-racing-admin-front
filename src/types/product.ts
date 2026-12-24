@@ -1,0 +1,47 @@
+import type { components } from "@/lib/api/schema";
+
+type Schemas = components["schemas"];
+
+export type ProductType = Schemas["ProductType"];
+export type Platform = Schemas["Platform"];
+export type TargetLevel = Schemas["TargetLevel"];
+export type CatalogStatus = Schemas["CatalogStatus"];
+export type ProductFilterRequest = Schemas["RequestFilterProductJson"];
+export type ApiProductSummary = Schemas["ResponseProductSummaryJson"];
+
+/** Produto da listagem, já com valores padrão nos campos que a API pode omitir. */
+export type ProductRow = {
+  id: string;
+  sku: string;
+  name: string;
+  brand: string;
+  model: string;
+  status: CatalogStatus;
+  productType: ProductType;
+  platforms: Platform[];
+  targetLevel: TargetLevel | null;
+  imageUrl: string | null;
+};
+
+export type ProductPage = {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  items: ProductRow[];
+};
+
+/** Filtros como aparecem na tela e na URL. As faixas ficam em texto, como o usuário digitou. */
+export type ProductFilters = {
+  search: string;
+  productTypes: ProductType[];
+  brands: string[];
+  platforms: Platform[];
+  targetLevels: TargetLevel[];
+  statuses: CatalogStatus[];
+  minTorque: string;
+  maxTorque: string;
+  minLoadCell: string;
+  maxLoadCell: string;
+};
+
+export type DeleteProductState = { status: "success"; name: string } | { status: "error"; errors: string[] };
