@@ -11,11 +11,15 @@
     "api:types": "node scripts/with-dev-cert.mjs node_modules/openapi-typescript/bin/cli.js https://localhost:7235/swagger/v1/swagger.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "lucide-react": "^1.96.0",
     "next": "16.5.2",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sanitize-html": "^2.19.0",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
@@ -23,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "openapi-typescript": "^7.13.0",

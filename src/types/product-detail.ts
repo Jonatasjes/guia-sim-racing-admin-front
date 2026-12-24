@@ -65,7 +65,10 @@ export type ProductDetail = {
   levelNotes: string | null;
   notes: string | null;
   url: string | null;
+  /** Texto do review como está no banco (HTML do editor ou texto simples antigo). */
   reviewContent: string | null;
+  /** O review limpo, pronto para exibir. Vazio quando não há texto. */
+  reviewHtml: string;
   youtubeUrl: string | null;
   mainImageUrl: string | null;
   imageUrls: string[];

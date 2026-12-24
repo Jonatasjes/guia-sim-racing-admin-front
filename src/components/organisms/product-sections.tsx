@@ -1,13 +1,14 @@
-import { FileText } from "lucide-react";
+import { FileText, PenLine } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Card, Heading, Tag } from "@/components/atoms";
+import { ButtonLink, Card, Heading, Tag } from "@/components/atoms";
 import { ProductThumbnail, SectionNav, YouTubeEmbed } from "@/components/molecules";
 import { youtubeVideoId } from "@/lib/products/detail";
 import type { ProductDetail } from "@/types/product-detail";
 
 import { AddImagesButton } from "./add-images-button";
 import { ComponentCard } from "./component-card";
+import { OverviewSectionBody } from "./overview-section-body";
 import { YoutubeUrlButton } from "./youtube-url-button";
 
 
@@ -28,7 +29,7 @@ function Section({ id, title, aside, children }: { id: string; title: string; as
 /** Seções do detalhe com a navegação por âncoras: visão geral, review, componentes e imagens. */
 export function ProductSections({ product }: { product: ProductDetail }) {
   const videoId = youtubeVideoId(product.youtubeUrl);
-  const hasReview = Boolean(product.reviewContent || product.youtubeUrl);
+  const hasReview = Boolean(product.reviewHtml || product.youtubeUrl);
   const single = product.singleComponent;
   const pieces = single
     ? { id: "ficha-tecnica", label: "Ficha técnica" }
@@ -45,19 +46,28 @@ export function ProductSections({ product }: { product: ProductDetail }) {
       <SectionNav items={sections} />
 
       <Section id="visao-geral" title="Visão geral">
-        <Card className="p-[17px]">
-          <p className="whitespace-pre-line leading-[1.7] text-muted">{product.notes || "Sem observações cadastradas."}</p>
-        </Card>
+        <OverviewSectionBody productId={product.id} notes={product.notes} />
       </Section>
 
       <Section
         id="review"
         title="Review"
-        aside={<YoutubeUrlButton productId={product.id} productName={product.name} currentUrl={product.youtubeUrl} />}
+        aside={
+          <div className="flex flex-wrap justify-end gap-2">
+            <ButtonLink href={`/admin/produtos/${product.id}/review`} variant="secondary">
+              <PenLine aria-hidden strokeWidth={1.75} />
+              {product.reviewHtml ? "Editar review" : "Escrever review"}
+            </ButtonLink>
+            <YoutubeUrlButton productId={product.id} productName={product.name} currentUrl={product.youtubeUrl} />
+          </div>
+        }
       >
         {hasReview ? (
-          <Card className={`grid gap-[22px] p-[18px] ${product.reviewContent && product.youtubeUrl ? "md:grid-cols-[1fr_260px] lg:grid-cols-[1fr_340px]" : ""}`}>
-            {product.reviewContent && <p className="whitespace-pre-line leading-[1.7] text-muted">{product.reviewContent}</p>}
+          <Card className={`grid items-start gap-[22px] p-[18px] ${product.reviewHtml && product.youtubeUrl ? "md:grid-cols-[1fr_260px] lg:grid-cols-[1fr_340px]" : ""}`}>
+            {product.reviewHtml && (
+              // HTML já limpo no servidor (sanitizeReviewHtml): só as marcações do editor.
+              <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.reviewHtml }} />
+            )}
             {product.youtubeUrl &&
               (videoId ? (
                 <YouTubeEmbed videoId={videoId} url={product.youtubeUrl} title={`Review de ${product.name} no YouTube`} />

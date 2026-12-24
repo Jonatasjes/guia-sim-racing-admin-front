@@ -6,6 +6,7 @@ import { unstable_rethrow } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
+import { sanitizeReviewHtml } from "@/lib/rich-text/sanitize";
 import type { ApiProductSummary, ProductFilters, ProductPage, ProductRow } from "@/types/product";
 import type { ProductDetail } from "@/types/product-detail";
 
@@ -107,7 +108,7 @@ export async function getProduct(id: string): Promise<ProductResult> {
     if (response.status === 404) return { status: "not-found" };
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
-    return { status: "ok", data: toProductDetail(data) };
+    return { status: "ok", data: { ...toProductDetail(data), reviewHtml: sanitizeReviewHtml(data.reviewContent) } };
   } catch (error) {
     unstable_rethrow(error);
     console.error(`[getProduct] Falha ao chamar a API em ${env.apiUrl}`, error);

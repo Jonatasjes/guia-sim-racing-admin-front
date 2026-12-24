@@ -218,6 +218,8 @@ export function toProductDetail(product: ApiProduct): ProductDetail {
     notes: product.notes ?? null,
     url: product.url ?? null,
     reviewContent: product.reviewContent ?? null,
+    // Preenchido no servidor (getProduct), que é onde o HTML é limpo.
+    reviewHtml: "",
     youtubeUrl: product.youtubeUrl ?? null,
     mainImageUrl: image(product.mainImageUrl),
     imageUrls,
