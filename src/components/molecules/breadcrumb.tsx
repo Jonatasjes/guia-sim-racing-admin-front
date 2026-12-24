@@ -10,7 +10,7 @@ type BreadcrumbProps = {
   variant?: "section" | "trail";
 };
 
-/** Trilha de navegação (ex.: Administração / Importar catálogo, ou Produtos › Base MOZA R5). */
+/** Trilha de navegação (ex.: Administração / Planilha do catálogo, ou Produtos › Base MOZA R5). */
 export function Breadcrumb({ items, variant = "section" }: BreadcrumbProps) {
   const trail = variant === "trail";
 

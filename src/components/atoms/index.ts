@@ -3,6 +3,7 @@ export { Button, buttonClassName, type ButtonVariant } from "./button";
 export { ButtonLink } from "./button-link";
 export { Card } from "./card";
 export { Checkbox } from "./checkbox";
+export { DownloadLink } from "./download-link";
 export { Chip } from "./chip";
 export { CountBadge } from "./count-badge";
 export { Heading } from "./heading";

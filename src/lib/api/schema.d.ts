@@ -519,6 +519,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta o catálogo inteiro (.xlsx) no formato da importação. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/youtube": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Grava o link do vídeo de review do produto. Vazio remove. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RequestUpdateYoutubeUrlJson"];
+                    "text/json": components["schemas"]["RequestUpdateYoutubeUrlJson"];
+                    "application/*+json": components["schemas"]["RequestUpdateYoutubeUrlJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResponseErrorJson"];
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResponseErrorJson"];
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                        "text/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -868,6 +974,9 @@ export interface components {
             /** Format: int32 */
             totalCount?: number;
             items?: components["schemas"]["ResponseComponentSummaryJson"][];
+        };
+        RequestUpdateYoutubeUrlJson: {
+            youtubeUrl?: string | null;
         };
     };
     responses: never;

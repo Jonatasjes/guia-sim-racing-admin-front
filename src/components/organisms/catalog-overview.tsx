@@ -2,7 +2,7 @@ import { ArrowRight, CalendarClock, Box, ImageOff, Link2, Puzzle } from "lucide-
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ButtonLink, Card, Heading } from "@/components/atoms";
+import { ButtonLink, Card, DownloadLink, Heading } from "@/components/atoms";
 import { BarList, StatTile } from "@/components/molecules";
 import { COMPATIBILITY_RESULT_GROUPS } from "@/lib/products/compatibility";
 import type { CatalogSummary } from "@/types/catalog-summary";
@@ -108,10 +108,8 @@ export function CatalogOverview({ summary }: { summary: CatalogSummary }) {
             )}
           </div>
           <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
-            <ButtonLink href="/admin/catalogo/importar">Importar catálogo</ButtonLink>
-            <ButtonLink href="/admin/compatibilidade" variant="secondary">
-              Testar compatibilidade
-            </ButtonLink>
+            <ButtonLink href="/admin/catalogo/planilha">Importar planilha</ButtonLink>
+            <DownloadLink href="/admin/catalogo/exportar">Exportar planilha</DownloadLink>
           </div>
         </Panel>
       </div>

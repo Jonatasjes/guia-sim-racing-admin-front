@@ -8,6 +8,7 @@ import type { ProductDetail } from "@/types/product-detail";
 
 import { AddImagesButton } from "./add-images-button";
 import { ComponentCard } from "./component-card";
+import { YoutubeUrlButton } from "./youtube-url-button";
 
 
 function Section({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
@@ -49,7 +50,11 @@ export function ProductSections({ product }: { product: ProductDetail }) {
         </Card>
       </Section>
 
-      <Section id="review" title="Review">
+      <Section
+        id="review"
+        title="Review"
+        aside={<YoutubeUrlButton productId={product.id} productName={product.name} currentUrl={product.youtubeUrl} />}
+      >
         {hasReview ? (
           <Card className={`grid gap-[22px] p-[18px] ${product.reviewContent && product.youtubeUrl ? "md:grid-cols-[1fr_260px] lg:grid-cols-[1fr_340px]" : ""}`}>
             {product.reviewContent && <p className="whitespace-pre-line leading-[1.7] text-muted">{product.reviewContent}</p>}

@@ -22,3 +22,4 @@ export { ProductResults, type ProductResultsProps } from "./product-results";
 export { ProductSearchBar } from "./product-search-bar";
 export { ProductSections } from "./product-sections";
 export { SiteHeader } from "./site-header";
+export { YoutubeUrlButton } from "./youtube-url-button";
