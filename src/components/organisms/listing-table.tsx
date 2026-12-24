@@ -93,7 +93,9 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                     {price?.installmentPrice && price.installmentCount ? (
                       <>
                         <span className="block">{formatPrice(price.installmentPrice)}</span>
-                        <span className="block text-xs text-muted">em {price.installmentCount}x</span>
+                        <span className="block text-xs text-muted">
+                          {price.installmentCount}x de {formatPrice(price.installmentPrice / price.installmentCount)}
+                        </span>
                       </>
                     ) : (
                       <span className="text-muted">—</span>

@@ -5,7 +5,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { addPrice } from "@/actions/add-price";
 import { Button, Checkbox } from "@/components/atoms";
 import { Dialog, ErrorAlert, TextField } from "@/components/molecules";
-import { parsePrice, toDay } from "@/lib/prices/format";
+import { formatPrice, parsePrice, toDay } from "@/lib/prices/format";
 
 type AddPriceButtonProps = {
   listingId: string;
@@ -46,11 +46,22 @@ function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onCl
   const values = { cash: parsePrice(cash), installment: parsePrice(installment), shipping: parsePrice(shipping) };
   const invalid = (text: string, value: number | null) => (text.trim() && value === null ? "Use um valor como 4.299,90." : null);
   const cashError = invalid(cash, values.cash) ?? (values.cash === 0 ? "O preço deve ser maior que zero." : null);
-  const installmentError = invalid(installment, values.installment);
+  const installmentError =
+    invalid(installment, values.installment) ?? (values.installment === 0 ? "A parcela deve ser maior que zero." : null);
   const shippingError = invalid(shipping, values.shipping);
+  // A loja anuncia o valor da parcela; a API guarda o total. Conta em centavos para não errar na soma.
+  const installmentCount = /^[1-9]\d?$/.test(count.trim()) ? Number(count) : null;
+  const installmentTotal =
+    values.installment && installmentCount ? (Math.round(values.installment * 100) * installmentCount) / 100 : null;
   const incomplete = Boolean(installment.trim()) !== Boolean(count.trim());
 
-  const valid = Boolean(values.cash) && !installmentError && !shippingError && !incomplete && day !== "" && day <= today && (!isMarketplace || soldBy.trim() !== "");
+  const countError = incomplete
+    ? "Preencha a parcela e a quantidade juntas."
+    : count.trim() && !installmentCount
+      ? "Use um número de 1 a 99."
+      : null;
+
+  const valid = Boolean(values.cash) && !installmentError && !shippingError && !countError && day !== "" && day <= today && (!isMarketplace || soldBy.trim() !== "");
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -60,8 +71,8 @@ function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onCl
     startSaving(async () => {
       const result = await addPrice(listingId, {
         cashPrice,
-        installmentPrice: values.installment,
-        installmentCount: count.trim() ? Number(count) : null,
+        installmentPrice: installmentTotal,
+        installmentCount,
         shippingPrice: values.shipping,
         inStock,
         soldBy: isMarketplace ? soldBy.trim() : null,
@@ -114,7 +125,8 @@ function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onCl
           />
         )}
         <TextField
-          label="Total parcelado (R$, opcional)"
+          label="Valor da parcela (R$, opcional)"
+          hint={installmentTotal ? `Total parcelado: ${formatPrice(installmentTotal)}` : undefined}
           inputMode="decimal"
           value={installment}
           onChange={(event) => setInstallment(event.target.value)}
@@ -129,7 +141,7 @@ function AddPriceDialog({ listingId, sellerName, isMarketplace, lastSoldBy, onCl
           step={1}
           value={count}
           onChange={(event) => setCount(event.target.value)}
-          error={incomplete ? "Preencha o total e as parcelas juntos." : null}
+          error={countError}
         />
         <TextField
           label="Frete (R$, opcional)"
