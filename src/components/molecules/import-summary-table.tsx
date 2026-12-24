@@ -9,7 +9,7 @@ export type ImportSummaryRow = {
 export function ImportSummaryTable({ rows }: { rows: ImportSummaryRow[] }) {
   return (
     <div className="overflow-hidden rounded-lg border border-line">
-      <table className="w-full border-collapse text-[13px] max-sm:text-[11px]">
+      <table className="w-full border-collapse text-sm max-sm:text-xs">
         <thead>
           <tr className="bg-sub text-xs text-muted">
             <th className="border-b border-line px-3 py-2.5 text-left font-medium">Registros</th>

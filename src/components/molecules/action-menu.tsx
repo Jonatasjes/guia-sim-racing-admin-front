@@ -50,7 +50,7 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
                 setOpen(false);
                 item.onSelect();
               }}
-              className={`flex w-full items-center gap-2 rounded-[5px] p-[7px] text-left text-[13px] hover:bg-sub [&_svg]:size-4 ${item.danger ? "text-error" : ""}`}
+              className={`flex w-full items-center gap-2 rounded-[5px] p-[7px] text-left text-sm hover:bg-sub [&_svg]:size-4 ${item.danger ? "text-error" : ""}`}
             >
               {item.icon}
               {item.label}

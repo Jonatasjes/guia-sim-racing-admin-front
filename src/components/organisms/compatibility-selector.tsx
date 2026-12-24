@@ -53,7 +53,7 @@ export function CompatibilitySelector(props: CompatibilitySelectorProps) {
           <CircleAlert aria-hidden className="mt-0.5 size-[18px] shrink-0" strokeWidth={1.75} />
           <div>
             <strong className="block font-[650]">Produto não encontrado</strong>
-            <p className="mt-0.5 text-[13px]">O produto escolhido não existe mais no catálogo.</p>
+            <p className="mt-0.5 text-sm">O produto escolhido não existe mais no catálogo.</p>
           </div>
         </div>
         <Button variant="secondary" className="mt-3" onClick={() => setMissingDismissed(true)}>
@@ -75,7 +75,7 @@ export function CompatibilitySelector(props: CompatibilitySelectorProps) {
           onCancel={() => setEditing(false)}
         />
         {props.status === "selected" && (
-          <button type="button" onClick={() => setEditing(false)} className="mt-[9px] text-[13px] text-muted underline underline-offset-[3px] hover:text-foreground">
+          <button type="button" onClick={() => setEditing(false)} className="mt-[9px] text-sm text-muted underline underline-offset-[3px] hover:text-foreground">
             Cancelar troca
           </button>
         )}
@@ -99,7 +99,7 @@ export function CompatibilitySelector(props: CompatibilitySelectorProps) {
           </p>
         </div>
         <div className="flex items-center gap-[9px] max-sm:w-full">
-          <Link href={`/admin/produtos/${product.id}`} className="inline-flex items-center gap-[5px] text-[13px] font-[550] underline-offset-[3px] hover:underline">
+          <Link href={`/admin/produtos/${product.id}`} className="inline-flex items-center gap-[5px] text-sm font-[550] underline-offset-[3px] hover:underline">
             Ver detalhes
             <ExternalLink aria-hidden className="size-[15px]" strokeWidth={1.75} />
           </Link>

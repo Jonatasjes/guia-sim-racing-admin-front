@@ -19,7 +19,7 @@ export function YouTubeEmbed({ videoId, title, url }: YouTubeEmbedProps) {
         allowFullScreen
         className="aspect-video w-full rounded-lg border border-line bg-sub"
       />
-      <p className="mt-[5px] text-[11px] text-muted">
+      <p className="mt-[5px] text-xs text-muted">
         <TextLink href={url} external>
           Assistir no YouTube
         </TextLink>

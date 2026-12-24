@@ -2,6 +2,7 @@ import { Logo } from "@/components/atoms";
 import { MainNav, ThemeToggle, type MainNavItem } from "@/components/molecules";
 
 const ADMIN_NAV: MainNavItem[] = [
+  { href: "/", label: "Painel", exact: true },
   { href: "/admin/produtos", label: "Produtos" },
   { href: "/admin/compatibilidade", label: "Compatibilidade" },
   { href: "/admin/catalogo/importar", label: "Importar catálogo" },

@@ -18,7 +18,7 @@ export function Disclosure({ title, defaultOpen = false, variant = "section", ch
       className={box ? "mt-[9px] rounded-[7px] border border-line bg-surface p-2.5" : "mt-3.5 border-t border-line pt-3"}
     >
       <summary
-        className={`cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-muted ${box ? "font-medium" : "text-[13px] font-semibold"}`}
+        className={`cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-muted ${box ? "font-medium" : "text-sm font-semibold"}`}
       >
         {title}
       </summary>

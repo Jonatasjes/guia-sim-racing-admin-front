@@ -21,7 +21,7 @@ export function ErrorGroup({ title, items, defaultOpen = false }: ErrorGroupProp
       </summary>
       <ul className="px-[13px] py-1">
         {items.map((item, index) => (
-          <li key={`${item.line}-${index}`} className="border-b border-line py-[9px] text-[13px] last:border-0">
+          <li key={`${item.line}-${index}`} className="border-b border-line py-[9px] text-sm last:border-0">
             {item.line !== undefined && (
               <>
                 <span className="font-[650] text-error">Linha {item.line}</span> —{" "}

@@ -22,7 +22,7 @@ export function Alert({ tone, title, description }: AlertProps) {
       <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0" strokeWidth={1.75} />
       <div>
         <strong className="block font-[650]">{title}</strong>
-        {description && <div className="mt-0.5 text-[13px]">{description}</div>}
+        {description && <div className="mt-0.5 text-sm">{description}</div>}
       </div>
     </div>
   );

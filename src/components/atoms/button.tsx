@@ -9,7 +9,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: "min-h-[37px] border-foreground bg-foreground px-[15px] py-2 text-sm text-background",
   secondary: "min-h-[33px] border-line bg-surface px-3 py-1.5 text-sm font-medium text-foreground hover:bg-sub hover:opacity-100",
   danger: "min-h-[37px] border-[#b91c1c] bg-[#b91c1c] px-3.5 py-2 text-sm text-white",
-  "danger-outline": "min-h-[37px] border-line bg-surface px-3 py-2 text-[13px] font-medium text-error hover:bg-error-bg hover:opacity-100",
+  "danger-outline": "min-h-[37px] border-line bg-surface px-3 py-2 text-sm font-medium text-error hover:bg-error-bg hover:opacity-100",
 };
 
 /** Classes de um botão, compartilhadas com o ButtonLink. */

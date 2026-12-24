@@ -17,8 +17,8 @@ export function ProductHero({ product }: { product: ProductDetail }) {
       />
 
       <div>
-        <h1 className="text-[32px] font-[650] leading-[1.2] tracking-[-0.055em] max-sm:text-[27px]">{product.name}</h1>
-        <p className="mt-[5px] font-mono text-[13px] text-muted">{product.sku}</p>
+        <h1 className="text-3xl font-[650] leading-[1.2] tracking-[-0.055em] max-sm:text-2xl">{product.name}</h1>
+        <p className="mt-[5px] font-mono text-sm text-muted">{product.sku}</p>
         <div className="mb-[13px] mt-[9px] flex gap-1.5">
           <Tag>{PRODUCT_TYPE_LABELS[product.productType]}</Tag>
           <Tag>{CATALOG_STATUS_LABELS[product.status]}</Tag>
@@ -48,7 +48,7 @@ export function ProductHero({ product }: { product: ProductDetail }) {
           <AddImagesButton {...product.imagesTarget} variant="primary" />
           <DeleteProductButton id={product.id} name={product.name} />
           {product.url && (
-            <TextLink href={product.url} external className="text-[13px] md:ml-auto">
+            <TextLink href={product.url} external className="text-sm md:ml-auto">
               Ver anúncio
             </TextLink>
           )}

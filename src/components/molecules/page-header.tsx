@@ -23,7 +23,7 @@ export function PageHeader({ title, description, breadcrumb, aside }: PageHeader
         {aside}
       </div>
       {description && (
-        <Text size="lg" muted className="max-w-[850px]">
+        <Text size="base" muted className="max-w-[850px] leading-relaxed">
           {description}
         </Text>
       )}

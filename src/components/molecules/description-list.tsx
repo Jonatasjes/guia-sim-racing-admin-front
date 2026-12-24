@@ -18,7 +18,7 @@ export function DescriptionList({ items, variant = "meta" }: DescriptionListProp
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
           <dt className="text-xs text-muted">{item.label}</dt>
-          <dd className="m-0 mt-0.5 break-words text-[13px] font-medium">{item.value}</dd>
+          <dd className="m-0 mt-0.5 break-words text-sm font-medium">{item.value}</dd>
         </div>
       ))}
     </dl>

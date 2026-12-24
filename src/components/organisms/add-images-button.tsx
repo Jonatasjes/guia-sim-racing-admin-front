@@ -92,7 +92,7 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
         }
       >
         <div className="text-foreground">
-          <label htmlFor={`urls-${target}-${id}`} className="mb-1.5 mt-[15px] block text-[13px] font-semibold">
+          <label htmlFor={`urls-${target}-${id}`} className="mb-1.5 mt-[15px] block text-sm font-semibold">
             Links das imagens
           </label>
           <textarea
@@ -101,7 +101,7 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
             onChange={(event) => setText(event.target.value)}
             placeholder="https://exemplo.com/imagem.webp"
             aria-invalid={inputError ? true : undefined}
-            className="min-h-[92px] w-full resize-y rounded-[7px] border border-strong bg-background p-[9px] font-mono text-[13px] leading-normal text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-muted"
+            className="min-h-[92px] w-full resize-y rounded-[7px] border border-strong bg-background p-[9px] font-mono text-sm leading-normal text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-muted"
           />
           <p className="text-xs text-muted">
             Cole um link por linha. As imagens novas entram depois das atuais. Máximo de {MAX_IMAGES} imagens.
@@ -119,7 +119,7 @@ export function AddImagesButton({ target, id, name, currentUrls, variant = "seco
 
           {preview.length > 0 && (
             <>
-              <p className="mb-1.5 mt-[15px] text-[13px] font-semibold">Pré-visualização e ordem final</p>
+              <p className="mb-1.5 mt-[15px] text-sm font-semibold">Pré-visualização e ordem final</p>
               <ul className="grid gap-1.5">
                 {preview.map((item, position) => {
                   const newIndex = position - currentUrls.length;

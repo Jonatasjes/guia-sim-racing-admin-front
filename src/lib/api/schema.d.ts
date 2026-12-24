@@ -376,6 +376,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resumo do catálogo para o painel inicial. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResponseCatalogSummaryJson"];
+                        "application/json": components["schemas"]["ResponseCatalogSummaryJson"];
+                        "text/json": components["schemas"]["ResponseCatalogSummaryJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -633,6 +674,30 @@ export interface components {
         ResponseImagesJson: {
             mainImageUrl?: string | null;
             imageUrls?: string[];
+        };
+        ResponseCatalogSummaryJson: {
+            /** Format: int32 */
+            totalProducts?: number;
+            /** Format: int32 */
+            totalComponents?: number;
+            /** Format: int32 */
+            totalCompatibilities?: number;
+            /** Format: int32 */
+            productsWithoutImages?: number;
+            productsByType?: components["schemas"]["ResponseProductTypeCountJson"][];
+            productsByBrand?: components["schemas"]["ResponseBrandCountJson"][];
+            /** Format: date-time */
+            lastImportAt?: string | null;
+        };
+        ResponseProductTypeCountJson: {
+            productType?: components["schemas"]["ProductType"];
+            /** Format: int32 */
+            count?: number;
+        };
+        ResponseBrandCountJson: {
+            brand?: string;
+            /** Format: int32 */
+            count?: number;
         };
     };
     responses: never;

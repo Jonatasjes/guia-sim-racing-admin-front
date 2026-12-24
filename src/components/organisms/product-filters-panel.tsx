@@ -49,7 +49,7 @@ export function ProductFiltersPanel({ brands }: { brands: string[] }) {
     <Card aria-labelledby="filters-title">
       <div className="flex items-center gap-2 border-b border-line px-[15px] py-4">
         <SlidersHorizontal aria-hidden className="size-[18px] text-muted" strokeWidth={1.75} />
-        <Heading level={2} id="filters-title" className="text-[15px]">
+        <Heading level={2} size="base" id="filters-title">
           Filtros
         </Heading>
       </div>

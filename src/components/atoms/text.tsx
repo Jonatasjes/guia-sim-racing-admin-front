@@ -8,8 +8,9 @@ type TextProps = {
   children: ReactNode;
 };
 
-const SIZES = { xs: "text-xs", sm: "text-[13px]", base: "text-sm", lg: "text-[15px] leading-relaxed" };
+// Mesmos nomes da escala do Tailwind.
+const SIZES = { xs: "text-xs", sm: "text-sm", base: "text-base", lg: "text-lg" };
 
-export function Text({ size = "base", muted = false, className = "", children }: TextProps) {
+export function Text({ size = "sm", muted = false, className = "", children }: TextProps) {
   return <p className={`${SIZES[size]} ${muted ? "text-muted" : ""} ${className}`}>{children}</p>;
 }

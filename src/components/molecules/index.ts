@@ -1,4 +1,5 @@
 export { ActionMenu, type ActionMenuItem } from "./action-menu";
+export { BarList, type BarListItem } from "./bar-list";
 export { Breadcrumb, type BreadcrumbItem } from "./breadcrumb";
 export { DescriptionList, type DescriptionItem } from "./description-list";
 export { CompareIllustration } from "./compare-illustration";
@@ -24,6 +25,7 @@ export { RuleList, type Rule } from "./rule-list";
 export { SearchField } from "./search-field";
 export { SectionNav, type SectionNavItem } from "./section-nav";
 export { SelectedFile } from "./selected-file";
+export { StatTile } from "./stat-tile";
 export { StatePanel } from "./state-panel";
 export { TableSkeleton } from "./table-skeleton";
 export { ThemeToggle } from "./theme-toggle";

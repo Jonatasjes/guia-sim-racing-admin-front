@@ -1,6 +1,7 @@
 export { ActiveFilterBar } from "./active-filter-bar";
 export { AddImagesButton } from "./add-images-button";
 export { AdminHeader } from "./admin-header";
+export { CatalogOverview } from "./catalog-overview";
 export { CompatibilityList } from "./compatibility-list";
 export { CompatibilityResults } from "./compatibility-results";
 export { CompatibilitySelector, PRODUCT_SEARCH_INPUT_ID, type SelectedProduct } from "./compatibility-selector";

@@ -9,7 +9,7 @@ export function RuleList({ rules }: { rules: Rule[] }) {
   return (
     <ol className="m-0 list-none px-[19px] pb-[5px]">
       {rules.map((rule, index) => (
-        <li key={rule.title} className="flex gap-2.5 border-t border-line py-3 text-[13px]">
+        <li key={rule.title} className="flex gap-2.5 border-t border-line py-3 text-sm">
           <NumberBadge value={index + 1} />
           <div>
             <b className="font-semibold">{rule.title}</b>

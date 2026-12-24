@@ -134,17 +134,17 @@ export function ProductResults(props: ProductResultsProps) {
                       <div>
                         <Link
                           href={`/admin/produtos/${row.id}`}
-                          className="block max-w-[190px] whitespace-normal text-[13px] font-semibold leading-[1.3] hover:underline"
+                          className="block max-w-[190px] whitespace-normal text-sm font-semibold leading-[1.3] hover:underline"
                         >
                           {row.name}
                         </Link>
-                        <span className="mt-0.5 block font-mono text-[10px] text-muted">{row.sku}</span>
+                        <span className="mt-0.5 block font-mono text-xs text-muted">{row.sku}</span>
                       </div>
                     </div>
                   </td>
                   <td className="max-w-[90px] whitespace-normal">
                     {row.brand}
-                    <span className="mt-0.5 block font-mono text-[10px] text-muted">{row.model}</span>
+                    <span className="mt-0.5 block font-mono text-xs text-muted">{row.model}</span>
                   </td>
                   <td>
                     <Tag>{PRODUCT_TYPE_LABELS[row.productType]}</Tag>

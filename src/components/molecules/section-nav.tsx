@@ -30,7 +30,7 @@ export function SectionNav({ items }: { items: SectionNavItem[] }) {
           href={`#${item.id}`}
           aria-current={active === item.id ? "true" : undefined}
           onClick={() => setActive(item.id)}
-          className={`relative py-[11px] text-[13px] font-medium ${
+          className={`relative py-[11px] text-sm font-medium ${
             active === item.id ? "text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-foreground" : "text-muted hover:text-foreground"
           }`}
         >

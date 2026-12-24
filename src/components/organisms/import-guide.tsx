@@ -49,7 +49,7 @@ export function ImportGuide() {
       </Card>
 
       <Card aria-labelledby="required-sheets-title" className="px-[19px] py-[17px]">
-        <Heading level={2} id="required-sheets-title" className="text-[15px]">
+        <Heading level={2} size="base" id="required-sheets-title">
           Abas obrigatórias
         </Heading>
         <div className="mt-3 flex flex-wrap gap-[5px]">

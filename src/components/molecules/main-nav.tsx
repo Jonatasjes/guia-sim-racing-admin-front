@@ -5,7 +5,12 @@ import { Suspense } from "react";
 
 import { NavLink } from "@/components/atoms";
 
-export type MainNavItem = { href: string; label: string };
+export type MainNavItem = {
+  href: string;
+  label: string;
+  /** Só fica ativo na página exata (ex.: /admin não acende em /admin/produtos). */
+  exact?: boolean;
+};
 
 type MainNavProps = { items: MainNavItem[] };
 
@@ -16,7 +21,7 @@ function NavList({ items, pathname }: MainNavProps & { pathname: string | null }
         <NavLink
           key={item.href}
           href={item.href}
-          active={pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`))}
+          active={pathname !== null && (pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`)))}
         >
           {item.label}
         </NavLink>

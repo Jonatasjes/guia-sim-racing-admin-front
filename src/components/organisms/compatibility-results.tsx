@@ -41,11 +41,11 @@ export function CompatibilityResults({ productName, items, links }: Compatibilit
       type="button"
       aria-pressed={filter === value}
       onClick={() => setFilter(value)}
-      className={`flex items-center gap-1.5 rounded-[7px] border px-2.5 py-1.5 text-[13px] ${
+      className={`flex items-center gap-1.5 rounded-[7px] border px-2.5 py-1.5 text-sm ${
         filter === value ? "border-foreground bg-foreground font-semibold text-background" : "border-line bg-surface text-muted hover:text-foreground"
       }`}
     >
-      {text} <span className="font-mono text-[11px] opacity-80">({count})</span>
+      {text} <span className="font-mono text-xs opacity-80">({count})</span>
     </button>
   );
 

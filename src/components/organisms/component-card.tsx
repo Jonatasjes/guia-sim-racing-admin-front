@@ -45,13 +45,13 @@ export function ComponentCard({
             fit="contain"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {component.typeLabel} · Quantidade: {component.quantity}
             </p>
             <h3 className="my-px text-base font-[650] tracking-[-0.02em]">
               {component.name}
             </h3>
-            <span className="font-mono text-[11px] text-muted">
+            <span className="font-mono text-xs text-muted">
               {component.sku}
             </span>
           </div>
@@ -67,13 +67,13 @@ export function ComponentCard({
       )}
 
       {!embedded && (
-        <p className="mb-3 mt-[15px] text-[13px] font-semibold">
+        <p className="mb-3 mt-[15px] text-sm font-semibold">
           Ficha técnica
         </p>
       )}
       <DescriptionList variant="spec" items={component.specs} />
       {component.notes && (
-        <p className="mt-3 text-[13px] leading-relaxed text-muted">
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           {component.notes}
         </p>
       )}

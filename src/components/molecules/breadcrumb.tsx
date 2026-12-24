@@ -15,7 +15,7 @@ export function Breadcrumb({ items, variant = "section" }: BreadcrumbProps) {
   const trail = variant === "trail";
 
   return (
-    <nav aria-label="Você está em" className={`flex items-center text-muted ${trail ? "mb-5 gap-[9px] text-[13px]" : "mb-3 gap-2 text-xs"}`}>
+    <nav aria-label="Você está em" className={`flex items-center text-muted ${trail ? "mb-5 gap-[9px] text-sm" : "mb-3 gap-2 text-xs"}`}>
       {!trail && <Layers aria-hidden className="size-3.5" strokeWidth={1.75} />}
       {items.map((item, index) => {
         const label = typeof item === "string" ? item : item.label;

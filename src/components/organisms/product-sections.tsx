@@ -14,7 +14,7 @@ function Section({ id, title, aside, children }: { id: string; title: string; as
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-[50px] pt-[23px]">
       <div className="mb-3 flex items-center justify-between gap-2.5">
-        <Heading level={2} id={`${id}-title`} className="text-[21px] tracking-[-0.04em]">
+        <Heading level={2} size="xl" id={`${id}-title`} className="tracking-[-0.04em]">
           {title}
         </Heading>
         {aside}

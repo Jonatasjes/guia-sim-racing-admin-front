@@ -124,7 +124,7 @@ export function ProductPicker({ inputId, autoFocus = false, onSelect, onCancel }
             >
               <ProductThumbnail src={product.imageUrl && formatImageLink(product.imageUrl)} alt="" size={39} height={34} fit="contain" />
               <span className="min-w-0 flex-1">
-                <b className="block text-[13px] font-semibold">{product.name}</b>
+                <b className="block text-sm font-semibold">{product.name}</b>
                 <span className="block font-mono text-xs text-muted">{product.sku}</span>
               </span>
               <Tag>{PRODUCT_TYPE_LABELS[product.productType]}</Tag>

@@ -32,7 +32,7 @@ export function CompatibilityList({
       {group.items.map((item) => (
         <div key={item.id} className="flex items-start gap-[11px] pb-0.5 pt-3">
           <ProductThumbnail src={item.other.mainImageUrl} alt="" size={40} height={36} fit="contain" />
-          <div className="min-w-0 flex-1 text-[13px] [&>p]:mt-[3px] [&>p]:text-xs [&>p]:text-muted">
+          <div className="min-w-0 flex-1 text-sm [&>p]:mt-[3px] [&>p]:text-xs [&>p]:text-muted">
             <PieceName piece={item.other} currentProductId={currentProductId} />
             <p>
               {item.connectionMode} · {item.platforms}
