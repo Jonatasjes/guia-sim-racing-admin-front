@@ -7,6 +7,7 @@ import { ButtonLink, Skeleton } from "@/components/atoms";
 import { Breadcrumb, RefreshButton, StatePanel } from "@/components/molecules";
 import { ProductHero, ProductSections } from "@/components/organisms";
 import { env } from "@/lib/config/env";
+import { getProductComparisons } from "@/lib/comparisons/queries";
 import { getProduct } from "@/lib/products/queries";
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default function ProductDetailPage({ params }: PageProps<"/admin/produtos
 
 async function ProductDetail({ params }: { params: Params }) {
   const { id } = await params;
-  const result = await getProduct(id);
+  const [result, comparisons] = await Promise.all([getProduct(id), getProductComparisons(id)]);
 
   if (result.status === "not-found") {
     return (
@@ -78,7 +79,7 @@ async function ProductDetail({ params }: { params: Params }) {
       <title>{`${product.name} · Guia Sim Racing`}</title>
       <Breadcrumb variant="trail" items={[{ label: "Produtos", href: "/admin/produtos" }, product.name]} />
       <ProductHero product={product} />
-      <ProductSections product={product} />
+      <ProductSections product={product} comparisons={comparisons} />
     </>
   );
 }

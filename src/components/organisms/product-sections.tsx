@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 
 import { ButtonLink, Card, Heading, Tag } from "@/components/atoms";
 import { ProductThumbnail, SectionNav, YouTubeEmbed } from "@/components/molecules";
+import type { ComparisonListResult } from "@/lib/comparisons/queries";
 import { youtubeVideoId } from "@/lib/products/detail";
 import type { ProductDetail } from "@/types/product-detail";
 
 import { AddImagesButton } from "./add-images-button";
+import { ComparisonList, NewComparisonLink } from "./comparison-list";
 import { ComponentCard } from "./component-card";
 import { OverviewSectionBody } from "./overview-section-body";
 import { YoutubeUrlButton } from "./youtube-url-button";
@@ -26,8 +28,8 @@ function Section({ id, title, aside, children }: { id: string; title: string; as
   );
 }
 
-/** Seções do detalhe com a navegação por âncoras: visão geral, review, componentes e imagens. */
-export function ProductSections({ product }: { product: ProductDetail }) {
+/** Seções do detalhe com a navegação por âncoras: visão geral, review, comparações, componentes e imagens. */
+export function ProductSections({ product, comparisons }: { product: ProductDetail; comparisons: ComparisonListResult }) {
   const videoId = youtubeVideoId(product.youtubeUrl);
   const hasReview = Boolean(product.reviewHtml || product.youtubeUrl);
   const single = product.singleComponent;
@@ -37,6 +39,7 @@ export function ProductSections({ product }: { product: ProductDetail }) {
   const sections = [
     { id: "visao-geral", label: "Visão geral" },
     { id: "review", label: "Review" },
+    { id: "comparacoes", label: "Comparações" },
     pieces,
     { id: "imagens", label: "Imagens" },
   ];
@@ -85,9 +88,13 @@ export function ProductSections({ product }: { product: ProductDetail }) {
         )}
       </Section>
 
+      <Section id="comparacoes" title="Comparações" aside={<NewComparisonLink productId={product.id} />}>
+        <ComparisonList productId={product.id} result={comparisons} />
+      </Section>
+
       {single ? (
         <Section id={pieces.id} title={pieces.label}>
-          <ComponentCard component={single} currentProductId={product.id} expanded embedded />
+          <ComponentCard component={single} currentProductId={product.id} embedded />
         </Section>
       ) : (
         <Section
@@ -95,8 +102,8 @@ export function ProductSections({ product }: { product: ProductDetail }) {
           title={pieces.label}
           aside={<Tag>{product.components.length === 1 ? "1 peça" : `${product.components.length} peças`}</Tag>}
         >
-          {product.components.map((component, index) => (
-            <ComponentCard key={component.id} component={component} currentProductId={product.id} expanded={index === 0} />
+          {product.components.map((component) => (
+            <ComponentCard key={component.id} component={component} currentProductId={product.id} />
           ))}
         </Section>
       )}

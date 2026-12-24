@@ -29,7 +29,7 @@ export function ComponentSections({ component }: { component: ComponentPageDetai
     <>
       <Section id="ficha-tecnica" title="Ficha técnica">
         {/* Sem produto atual: toda peça citada vira link (para o produto avulso ou para a peça). */}
-        <ComponentCard component={{ ...component, notes: null }} currentProductId="" expanded embedded />
+        <ComponentCard component={{ ...component, notes: null }} currentProductId="" embedded />
       </Section>
 
       <Section

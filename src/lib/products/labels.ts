@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import type { ComparisonStatus } from "@/types/comparison";
 import type { CatalogStatus, Platform, ProductType, TargetLevel } from "@/types/product";
 
 type S = components["schemas"];
@@ -35,6 +36,11 @@ export const TARGET_LEVEL_LABELS: Record<TargetLevel, string> = {
 export const CATALOG_STATUS_LABELS: Record<CatalogStatus, string> = {
   Active: "Ativo",
   Discontinued: "Descontinuado",
+};
+
+export const COMPARISON_STATUS_LABELS: Record<ComparisonStatus, string> = {
+  Draft: "Rascunho",
+  Published: "Publicada",
 };
 
 /** Opções de um filtro, na ordem em que aparecem na tela. */

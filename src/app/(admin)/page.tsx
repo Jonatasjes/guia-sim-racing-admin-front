@@ -21,7 +21,6 @@ export default function HomePage() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Administração"]}
         title="Painel"
         description="Visão geral do catálogo: quantos produtos existem, como se dividem por tipo e marca, quais estão sem imagem e quando foi a última importação."
       />

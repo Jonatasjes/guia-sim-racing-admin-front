@@ -77,8 +77,7 @@ async function ReviewWorkspace({ params }: { params: Params }) {
       <h1 className="text-3xl font-[650] leading-[1.2] tracking-[-0.055em] max-sm:text-2xl">Review de {product.name}</h1>
       <p className="mt-1.5 max-w-[760px] text-sm text-muted">
         Use Título e Subtítulo para dividir o texto em partes, negrito para destacar e listas para prós e contras. O vídeo do YouTube
-        continua sendo cadastrado na página do produto. Se a aba Products da planilha tiver as colunas ReviewContent e YoutubeUrl, a
-        próxima importação substitui este texto.
+        continua sendo cadastrado na página do produto.
       </p>
       <ReviewEditor productId={product.id} initialHtml={toReviewHtml(product.reviewContent)} />
     </>

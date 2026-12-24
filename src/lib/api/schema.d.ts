@@ -4,6 +4,217 @@
  */
 
 export interface paths {
+    "/api/v1/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista todas as comparações para o admin, incluindo rascunhos e pendentes. */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    /** @description Só as comparações que têm esse produto. */
+                    productId?: string;
+                };
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseComparisonSummaryJsonResponseListPaginatedJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Cria uma comparação entre dois ou mais produtos do mesmo tipo. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RequestComparisonJson"];
+                    "text/json": components["schemas"]["RequestComparisonJson"];
+                    "application/*+json": components["schemas"]["RequestComparisonJson"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseComparisonJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comparisons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Busca uma comparação pelo id para edição no admin, publicada ou não. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseComparisonJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        /** Substitui todos os dados da comparação. Sem slug, o atual é mantido. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RequestComparisonJson"];
+                    "text/json": components["schemas"]["RequestComparisonJson"];
+                    "application/*+json": components["schemas"]["RequestComparisonJson"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Exclui a comparação. Os produtos continuam existindo. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/import": {
         parameters: {
             query?: never;
@@ -826,6 +1037,55 @@ export interface components {
         HandbrakeOrientation: "Vertical" | "Horizontal" | "VerticalAndHorizontal";
         /** @enum {string} */
         AccessoryType: "Adapter" | "ButtonBox" | "EmergencyStop" | "PedalPlate" | "Dashboard";
+        /** @enum {string} */
+        ComparisonStatus: "Draft" | "Published";
+        RequestComparisonJson: {
+            title?: string;
+            /** @description Vazio: ao criar, é gerado a partir do título; ao editar, o atual é mantido. */
+            slug?: string | null;
+            summary?: string | null;
+            /** @description Texto da comparação em HTML. Obrigatório para publicar. */
+            content?: string | null;
+            status?: components["schemas"]["ComparisonStatus"];
+            /** @description Produtos comparados, na ordem de exibição. */
+            productIds?: string[];
+        };
+        ResponseComparisonSummaryJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            summary?: string | null;
+            status?: components["schemas"]["ComparisonStatus"];
+            /** @description true: ficou com menos de 2 produtos ou com tipos diferentes e não aparece no site até ser corrigida. */
+            isPending?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseProductSummaryJson"][];
+        };
+        ResponseComparisonJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            title?: string;
+            summary?: string | null;
+            status?: components["schemas"]["ComparisonStatus"];
+            /** @description true: ficou com menos de 2 produtos ou com tipos diferentes e não aparece no site até ser corrigida. */
+            isPending?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseProductSummaryJson"][];
+            content?: string | null;
+        };
+        ResponseComparisonSummaryJsonResponseListPaginatedJson: {
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            items?: components["schemas"]["ResponseComparisonSummaryJson"][];
+        };
         ResponseProductSummaryJson: {
             /** Format: uuid */
             id?: string;

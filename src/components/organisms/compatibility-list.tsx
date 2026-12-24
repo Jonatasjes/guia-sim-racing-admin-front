@@ -27,14 +27,12 @@ function PieceName({ piece, currentProductId }: { piece: ComponentRef; currentPr
 export function CompatibilityList({
   groups,
   currentProductId,
-  defaultOpen,
 }: {
   groups: CompatibilityGroup[];
   currentProductId: string;
-  defaultOpen: boolean;
 }) {
   return groups.map((group) => (
-    <Disclosure key={group.label} variant="box" defaultOpen={defaultOpen} title={`${group.label} · ${group.items.length}`}>
+    <Disclosure key={group.label} variant="box" title={`${group.label} · ${group.items.length}`}>
       {group.items.map((item) => (
         <div key={item.id} className="flex items-start gap-[11px] pb-0.5 pt-3">
           <ProductThumbnail src={item.other.mainImageUrl} alt="" size={40} height={36} fit="contain" />

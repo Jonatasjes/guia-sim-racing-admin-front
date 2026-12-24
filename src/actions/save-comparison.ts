@@ -1,0 +1,36 @@
+"use server";
+
+import { api } from "@/lib/api/client";
+import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { env } from "@/lib/config/env";
+import type { ComparisonActionState, ComparisonInput } from "@/types/comparison";
+
+/** Cria a comparação (id null) ou substitui os dados da que já existe. As regras são validadas pela API. */
+export async function saveComparison(id: string | null, input: ComparisonInput): Promise<ComparisonActionState> {
+  // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
+  if (!env.adminEnabled) {
+    return { status: "error", errors: ["Área administrativa desativada."] };
+  }
+
+  const body = {
+    title: input.title.trim(),
+    slug: input.slug.trim() || null,
+    summary: input.summary.trim() || null,
+    content: input.content,
+    status: input.status,
+    productIds: input.productIds,
+  };
+
+  try {
+    const { error, response } = id
+      ? await api.PUT("/api/v1/comparisons/{id}", { params: { path: { id } }, body })
+      : await api.POST("/api/v1/comparisons", { body });
+
+    if (error || !response.ok) return { status: "error", errors: getErrorMessages(error) };
+  } catch (error) {
+    console.error(`[saveComparison] Falha ao chamar a API em ${env.apiUrl}`, error);
+    return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
+  }
+
+  return { status: "success" };
+}

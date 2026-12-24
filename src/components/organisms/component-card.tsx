@@ -14,8 +14,6 @@ import { CompatibilityList } from "./compatibility-list";
 type ComponentCardProps = {
   component: ComponentDetail;
   currentProductId: string;
-  /** O primeiro cartão já abre as compatibilidades. */
-  expanded?: boolean;
   /**
    * Produto de uma peça só: sem o cabeçalho (repetiria o produto) e sem "Imagens da peça"
    * (a seção Imagens já mostra as mesmas fotos).
@@ -27,7 +25,6 @@ type ComponentCardProps = {
 export function ComponentCard({
   component,
   currentProductId,
-  expanded = false,
   embedded = false,
 }: ComponentCardProps) {
   const soldSeparately =
@@ -110,10 +107,7 @@ export function ComponentCard({
         </Disclosure>
       )}
 
-      <Disclosure
-        defaultOpen={expanded}
-        title={`Compatibilidades · ${component.compatibilityCount}`}
-      >
+      <Disclosure title={`Compatibilidades · ${component.compatibilityCount}`}>
         {component.compatibilityCount === 0 ? (
           <p className="mt-2 text-xs text-muted">
             Nenhuma compatibilidade cadastrada para esta peça.
@@ -122,7 +116,6 @@ export function ComponentCard({
           <CompatibilityList
             groups={component.compatibilityGroups}
             currentProductId={currentProductId}
-            defaultOpen={expanded}
           />
         )}
       </Disclosure>

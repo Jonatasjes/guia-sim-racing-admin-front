@@ -8,28 +8,33 @@ import { Tag } from "@/components/atoms";
 import { ProductThumbnail } from "@/components/molecules";
 import { PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
 import { formatImageLink } from "@/lib/utils/format-image-link";
-import type { ProductRow } from "@/types/product";
+import type { ProductRow, ProductType } from "@/types/product";
 
 type ProductPickerProps = {
   /** Id do campo, para um <label htmlFor> de fora poder focar a busca. */
   inputId: string;
   autoFocus?: boolean;
+  /** Mostra só produtos desse tipo. */
+  productType?: ProductType;
+  /** Produtos que não devem aparecer (ex.: já escolhidos). */
+  excludeIds?: string[];
   onSelect: (product: ProductRow) => void;
   /** Esc com a lista fechada (ex.: cancelar a troca de produto). */
   onCancel?: () => void;
 };
 
 /** Campo de busca com lista de sugestões (combobox), buscando na API por nome, marca ou SKU. */
-export function ProductPicker({ inputId, autoFocus = false, onSelect, onCancel }: ProductPickerProps) {
+export function ProductPicker({ inputId, autoFocus = false, productType, excludeIds, onSelect, onCancel }: ProductPickerProps) {
   const listId = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<ProductRow[]>([]);
+  const [results, setResults] = useState<ProductRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [focusIndex, setFocusIndex] = useState(-1);
   const [loading, startLoading] = useTransition();
   const requestRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const items = excludeIds ? results.filter((product) => !excludeIds.includes(product.id)) : results;
 
   // Busca com espera curta depois da digitação; só a resposta mais recente vale.
   useEffect(() => {
@@ -37,15 +42,15 @@ export function ProductPicker({ inputId, autoFocus = false, onSelect, onCancel }
     const request = ++requestRef.current;
     const timer = setTimeout(() => {
       startLoading(async () => {
-        const result = await searchProducts(query);
+        const result = await searchProducts(query, productType);
         if (request !== requestRef.current) return;
-        setItems(result.status === "ok" ? result.items : []);
+        setResults(result.status === "ok" ? result.items : []);
         setError(result.status === "ok" ? null : result.errors.join(" "));
         setFocusIndex(-1);
       });
     }, 250);
     return () => clearTimeout(timer);
-  }, [query, open]);
+  }, [query, open, productType]);
 
   useEffect(() => {
     if (focusIndex >= 0) listRef.current?.children[focusIndex]?.scrollIntoView({ block: "nearest" });

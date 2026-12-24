@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlert, Video } from "lucide-react";
+import { Video } from "lucide-react";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 
@@ -121,11 +121,6 @@ export function YoutubeUrlButton({ productId, productName, currentUrl, variant =
               </span>
             </div>
           )}
-
-          <div className="mt-3 flex items-start gap-2 rounded-[7px] border border-current bg-warn-bg px-[11px] py-[9px] text-xs text-warn">
-            <TriangleAlert aria-hidden className="mt-px size-4 shrink-0" strokeWidth={1.75} />
-            <span>Se a aba Products da planilha tiver as colunas ReviewContent e YoutubeUrl, a próxima importação substitui este link.</span>
-          </div>
 
           {serverErrors.length > 0 && (
             <div className="mt-3">

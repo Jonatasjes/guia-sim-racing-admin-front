@@ -7,7 +7,7 @@ import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { sanitizeReviewHtml } from "@/lib/rich-text/sanitize";
-import type { ApiProductSummary, ProductFilters, ProductPage, ProductRow } from "@/types/product";
+import type { ApiProductSummary, ProductFilters, ProductPage, ProductRow, ProductType } from "@/types/product";
 import type { ProductDetail } from "@/types/product-detail";
 
 import { toProductDetail } from "./detail";
@@ -17,7 +17,8 @@ export const PRODUCT_BRANDS_TAG = "product-brands";
 
 type Result<T> = { status: "ok"; data: T } | { status: "error"; errors: string[] };
 
-function toRow(item: ApiProductSummary): ProductRow {
+/** Resumo do produto da API com valores padrão nos campos que ela pode omitir. */
+export function toRow(item: ApiProductSummary): ProductRow {
   return {
     id: item.id ?? "",
     sku: item.sku ?? "",
@@ -150,8 +151,9 @@ export async function getCompatibleProducts(id: string): Promise<CompatibleResul
   }
 }
 
-/** Primeiros produtos que batem com a busca (nome, marca, modelo ou SKU), para o seletor. */
-export async function searchProductOptions(search: string, limit = 12): Promise<Result<ProductRow[]>> {
-  const result = await getProducts({ ...EMPTY_FILTERS, search: search.trim() }, 1, limit);
+/** Primeiros produtos que batem com a busca (nome, marca, modelo ou SKU), para o seletor. Com `productType`, só os desse tipo. */
+export async function searchProductOptions(search: string, productType?: ProductType, limit = 12): Promise<Result<ProductRow[]>> {
+  const filters = { ...EMPTY_FILTERS, search: search.trim(), productTypes: productType ? [productType] : [] };
+  const result = await getProducts(filters, 1, limit);
   return result.status === "ok" ? { status: "ok", data: result.data.items } : result;
 }
