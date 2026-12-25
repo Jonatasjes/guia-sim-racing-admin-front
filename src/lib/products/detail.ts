@@ -34,7 +34,7 @@ import { formatImageLink } from "@/lib/utils/format-image-link";
 
 const NOT_INFORMED = "Não informado";
 
-/** Imagens da API → endereço que o navegador carrega (pasta public/images ou link completo). */
+/** Imagens da API → endereço que o navegador carrega (pasta de imagens do site ou link completo). */
 const image = (url: string | null | undefined) => (url ? formatImageLink(url) : null);
 const images = (urls: string[] | null | undefined) => (urls ?? []).map(formatImageLink);
 

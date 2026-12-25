@@ -8,6 +8,8 @@ Front em Next.js (App Router) que consome a API .NET do repositório `GuiaSimRac
 2. Copie `.env.example` para `.env.local` e ajuste se precisar (`.env.local` já vem pronto para dev).
 3. `npm install` e `npm run dev` → http://localhost:3000
 
+As imagens dos produtos ficam no projeto do site (`guia-sim-racing-site/public/images`). Para elas aparecerem aqui, rode o site também (http://localhost:3001). Em produção, configure `NEXT_PUBLIC_SITE_URL` com o endereço do site antes do build.
+
 | Script | O que faz |
 | --- | --- |
 | `npm run dev` | Servidor de desenvolvimento |

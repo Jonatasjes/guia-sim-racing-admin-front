@@ -1,6 +1,13 @@
+/** Endereço do site, sem barra no fim. As imagens dos produtos ficam lá (guia-sim-racing-site/public/images). */
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001").replace(/\/+$/, "");
+
 /**
- * Caminho de uma imagem guardada na pasta public/images (ex.: "/moza-r5.webp" → "/images/moza-r5.webp").
- * Links completos (http/https) e caminhos que já começam com /images ficam como estão.
+ * Endereço de uma imagem da pasta public/images do site (ex.: "/moza-r5.webp" →
+ * "http://localhost:3001/images/moza-r5.webp"). Links completos (http/https) ficam como estão.
  */
-export const formatImageLink = (link: string) =>
-  /^https?:\/\//i.test(link) || link.startsWith("/images/") ? link : `/images${link.startsWith("/") ? "" : "/"}${link}`;
+export function formatImageLink(link: string) {
+  if (/^https?:\/\//i.test(link)) return link;
+
+  const path = link.startsWith("/") ? link : `/${link}`;
+  return `${SITE_URL}${path.startsWith("/images/") ? "" : "/images"}${path}`;
+}
