@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card, Skeleton } from "@/components/atoms";
 import { ErrorAlert, PageHeader, TableSkeleton } from "@/components/molecules";
 import { PriceFilters, PriceResults, PriceSummary, type PriceResultsProps } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 import { parsePriceFilters, parsePricePagination, toPriceSearchParams } from "@/lib/prices/filters";
 import { getPrices, getPriceSummary, getSellers } from "@/lib/prices/queries";
 import type { PriceFilters as Filters } from "@/types/price";
@@ -18,8 +16,6 @@ export const metadata: Metadata = {
 type SearchParams = PageProps<"/admin/precos">["searchParams"];
 
 export default function PricesPage({ searchParams }: PageProps<"/admin/precos">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

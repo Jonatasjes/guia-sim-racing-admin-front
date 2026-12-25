@@ -4,15 +4,15 @@ import { refresh } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import type { ListingInput, PriceActionState } from "@/types/price";
 
 /** Cadastra um anúncio do produto (listingId null) ou substitui os dados do que já existe. */
 export async function saveListing(productId: string, listingId: string | null, input: ListingInput): Promise<PriceActionState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   const body = {
     sellerId: input.sellerId,

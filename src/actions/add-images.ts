@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import type { ImagesActionState } from "@/types/product-detail";
 
@@ -11,9 +12,8 @@ export type ImagesTarget = "product" | "component";
 
 /** Acrescenta imagens ao produto (fotos próprias, ex.: kit montado) ou a uma peça. */
 export async function addImages(target: ImagesTarget, id: string, imageUrls: string[]): Promise<ImagesActionState> {
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   try {
     const request = { params: { path: { id } }, body: { imageUrls } };

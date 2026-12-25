@@ -1,12 +1,10 @@
 import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card, Skeleton, buttonClassName } from "@/components/atoms";
 import { CompareIllustration, PageHeader, RefreshButton } from "@/components/molecules";
 import { CompatibilityResults, CompatibilitySelector, PRODUCT_SEARCH_INPUT_ID } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 import { compatibilityLinksOf, isUuid } from "@/lib/products/compatibility";
 import { PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
 import { getCompatibleProducts, getProduct } from "@/lib/products/queries";
@@ -20,8 +18,6 @@ export const metadata: Metadata = {
 type SearchParams = PageProps<"/admin/compatibilidade">["searchParams"];
 
 export default function CompatibilityPage({ searchParams }: PageProps<"/admin/compatibilidade">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

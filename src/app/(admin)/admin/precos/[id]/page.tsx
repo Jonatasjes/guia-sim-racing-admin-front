@@ -1,13 +1,11 @@
 import { ChartLine, CircleAlert, Scale, Tag as PriceTag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ButtonLink, Card, Heading, Skeleton, TextLink } from "@/components/atoms";
 import { Breadcrumb, EmptyState, ErrorAlert, ProductThumbnail, RefreshButton, StatePanel, StatTile } from "@/components/molecules";
 import { ImportListingsButton, ListingButton, ListingTable, PriceHistoryChart, type ChartSeries } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 import { HISTORY_PERIODS, historyPeriodOf } from "@/lib/prices/filters";
 import { formatPrice, formatShipping, formatSoldBy } from "@/lib/prices/format";
 import { getPriceHistory, getProductPrices, getSellers } from "@/lib/prices/queries";
@@ -31,8 +29,6 @@ const backToList = (
 );
 
 export default function ProductPricesPage({ params, searchParams }: Props) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <div className="-mt-[15px]">
       <Suspense fallback={<PricesSkeleton />}>

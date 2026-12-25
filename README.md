@@ -23,7 +23,7 @@ Front em Next.js (App Router) que consome a API .NET do repositório `GuiaSimRac
 - Leituras: Server Components chamam a API direto, usando `"use cache"` + `cacheLife` quando o dado pode ser compartilhado entre usuários (o projeto usa Cache Components).
 - Mutações: Server Actions (`actions/`).
 - O browser nunca chama a API .NET: a URL fica em `API_URL` (sem `NEXT_PUBLIC_`) e o client (`lib/api/client.ts`) é `server-only`. Sem CORS e sem token no JS do browser.
-- Route Handlers (`app/api/...`) entram só quando algo no client precisar de um endpoint HTTP (polling, bibliotecas de terceiros) ou quando houver login e for preciso repassar o token guardado em cookie httpOnly.
+- Route Handlers (`app/api/...`) entram só quando algo no client precisar de um endpoint HTTP (polling, bibliotecas de terceiros) ou em ações fora do React, como sair e baixar a planilha.
 
 **Contrato tipado a partir do Swagger.** `schema.d.ts` é gerado pelo `openapi-typescript` e o client usa `openapi-fetch`, então rota, parâmetros e respostas são checados em tempo de compilação. Mudou um endpoint na API → `npm run api:types` → o TypeScript aponta o que quebrou no front.
 
@@ -66,4 +66,11 @@ Regras:
 
 `/admin/precos` mostra o melhor preço e a média de cada produto; `/admin/precos/{id}` tem os anúncios, o lançamento de preço à mão e o histórico; `/admin/lojas` cadastra as lojas e os marketplaces (nestes, cada preço informa quem vende). As regras (melhor preço, média, desatualizado, suspeito) ficam na API.
 
-Ainda não existe login, então as telas de admin só funcionam com `ADMIN_ENABLED=true`. A Server Action também checa essa flag, porque Server Actions podem ser chamadas diretamente. Em produção deixe `false` até a autenticação entrar. Como a página é pré-renderizada, o valor da flag vale a partir do build.
+### Login
+
+O painel (`/`) e tudo em `/admin` exigem login, com o usuário criado direto no banco (veja a seção Autenticação do README da API).
+
+- `/admin/login` guarda o token da API num cookie `httpOnly`, que o JavaScript do navegador não lê. Com senha temporária, leva para `/admin/senha` e não deixa abrir mais nada até trocar.
+- `src/proxy.ts` confere a sessão na API (`GET /api/v1/auth/session`) antes de cada página. Se a API estiver fora do ar, ninguém entra.
+- Server Actions podem ser chamadas direto, então **toda action do admin começa com `getAccessError()`** (`lib/auth/session.ts`).
+- O menu "…" do cabeçalho tem trocar senha e sair.

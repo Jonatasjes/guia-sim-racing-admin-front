@@ -1,13 +1,11 @@
 import { CircleAlert, Puzzle } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ButtonLink, Skeleton } from "@/components/atoms";
 import { Breadcrumb, RefreshButton, StatePanel } from "@/components/molecules";
 import { ComponentHero, ComponentSections } from "@/components/organisms";
 import { getComponent } from "@/lib/components/queries";
-import { env } from "@/lib/config/env";
 import { isUuid } from "@/lib/products/compatibility";
 
 export const metadata: Metadata = {
@@ -26,8 +24,6 @@ const backToList = (
 );
 
 export default function ComponentDetailPage({ params }: PageProps<"/admin/componentes/[id]">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <div className="-mt-[15px]">
       <Suspense fallback={<DetailSkeleton />}>

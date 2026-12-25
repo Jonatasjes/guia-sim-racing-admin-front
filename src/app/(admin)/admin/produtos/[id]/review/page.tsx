@@ -1,12 +1,10 @@
 import { CircleAlert, Box } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ButtonLink, Skeleton } from "@/components/atoms";
 import { Breadcrumb, RefreshButton, StatePanel } from "@/components/molecules";
 import { ReviewEditor } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 import { isUuid } from "@/lib/products/compatibility";
 import { getProduct } from "@/lib/products/queries";
 import { toReviewHtml } from "@/lib/rich-text/format";
@@ -21,8 +19,6 @@ type Params = PageProps<"/admin/produtos/[id]/review">["params"];
 const PRODUCTS = { label: "Produtos", href: "/admin/produtos" };
 
 export default function ReviewPage({ params }: PageProps<"/admin/produtos/[id]/review">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <div className="-mt-[15px]">
       <Suspense fallback={<EditorSkeleton />}>

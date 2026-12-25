@@ -1,6 +1,5 @@
 import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -8,7 +7,6 @@ import { Skeleton } from "@/components/atoms";
 import { PageHeader, RefreshButton, StatePanel } from "@/components/molecules";
 import { CatalogOverview } from "@/components/organisms";
 import { getCatalogSummary } from "@/lib/catalog/queries";
-import { env } from "@/lib/config/env";
 
 export const metadata: Metadata = {
   title: "Painel",
@@ -16,8 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

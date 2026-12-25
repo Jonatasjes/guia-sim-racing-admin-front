@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card, Skeleton } from "@/components/atoms";
@@ -7,7 +6,6 @@ import { PageHeader, TableSkeleton } from "@/components/molecules";
 import { ComponentFilters, ComponentResults, type ComponentResultsProps } from "@/components/organisms";
 import { parseComponentFilters, parseComponentPagination, toComponentSearchParams } from "@/lib/components/filters";
 import { getComponents } from "@/lib/components/queries";
-import { env } from "@/lib/config/env";
 import type { ComponentFilters as Filters } from "@/types/component";
 
 export const metadata: Metadata = {
@@ -18,8 +16,6 @@ export const metadata: Metadata = {
 type SearchParams = PageProps<"/admin/componentes">["searchParams"];
 
 export default function ComponentsPage({ searchParams }: PageProps<"/admin/componentes">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

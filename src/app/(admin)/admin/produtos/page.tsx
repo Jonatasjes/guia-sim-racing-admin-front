@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card, CountBadge, Skeleton } from "@/components/atoms";
@@ -12,7 +11,6 @@ import {
   type ProductResultsProps,
 } from "@/components/organisms";
 import { SidebarLayout } from "@/components/templates";
-import { env } from "@/lib/config/env";
 import { parsePagination, parseProductFilters, toSearchParams, validateRanges } from "@/lib/products/filters";
 import { getCatalogTotal, getProductBrands, getProducts } from "@/lib/products/queries";
 import type { ProductFilters } from "@/types/product";
@@ -25,8 +23,6 @@ export const metadata: Metadata = {
 type SearchParams = PageProps<"/admin/produtos">["searchParams"];
 
 export default function ProductsPage({ searchParams }: PageProps<"/admin/produtos">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

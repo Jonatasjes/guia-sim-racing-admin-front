@@ -2,15 +2,15 @@
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import type { ComparisonActionState, ComparisonInput } from "@/types/comparison";
 
 /** Cria a comparação (id null) ou substitui os dados da que já existe. As regras são validadas pela API. */
 export async function saveComparison(id: string | null, input: ComparisonInput): Promise<ComparisonActionState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   const body = {
     title: input.title.trim(),

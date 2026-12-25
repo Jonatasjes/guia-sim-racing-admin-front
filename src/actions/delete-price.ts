@@ -4,15 +4,15 @@ import { refresh } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import type { PriceActionState } from "@/types/price";
 
 /** Apaga um preço lançado errado no histórico do anúncio. */
 export async function deletePrice(listingId: string, priceId: string): Promise<PriceActionState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   try {
     const { error, response } = await api.DELETE("/api/v1/listings/{id}/prices/{priceId}", {

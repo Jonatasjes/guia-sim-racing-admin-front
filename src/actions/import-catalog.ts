@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import { PRODUCT_BRANDS_TAG } from "@/lib/products/queries";
 
@@ -18,9 +19,8 @@ export async function importCatalog(
 ): Promise<ImportCatalogState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui, e
   // não só na página.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   const file = formData.get("file");
 

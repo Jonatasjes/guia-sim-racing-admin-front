@@ -9,10 +9,4 @@ import "server-only";
 export const env = {
   /** URL base da API .NET (ex.: https://localhost:7235). */
   apiUrl: process.env.API_URL ?? "https://localhost:7235",
-
-  /**
-   * Libera as telas de /admin. Ainda não existe login, então em produção isso
-   * fica desligado até a autenticação entrar.
-   */
-  adminEnabled: process.env.ADMIN_ENABLED === "true",
 };

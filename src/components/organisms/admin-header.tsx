@@ -1,6 +1,8 @@
 import { Logo } from "@/components/atoms";
 import { MainNav, ThemeToggle, type MainNavItem } from "@/components/molecules";
 
+import { AccountMenu } from "./account-menu";
+
 const ADMIN_NAV: MainNavItem[] = [
   { href: "/", label: "Painel", exact: true },
   { href: "/admin/produtos", label: "Produtos" },
@@ -20,7 +22,10 @@ export function AdminHeader() {
         <div className="h-full max-sm:order-3 max-sm:h-[38px] max-sm:w-full">
           <MainNav items={ADMIN_NAV} />
         </div>
-        <ThemeToggle className="ml-auto" />
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
+          <AccountMenu />
+        </div>
       </div>
     </header>
   );

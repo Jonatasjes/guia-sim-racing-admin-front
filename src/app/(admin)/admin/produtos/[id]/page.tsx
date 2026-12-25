@@ -1,12 +1,10 @@
 import { Box, CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ButtonLink, Skeleton } from "@/components/atoms";
 import { Breadcrumb, RefreshButton, StatePanel } from "@/components/molecules";
 import { ProductHero, ProductSections } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 import { getProductComparisons } from "@/lib/comparisons/queries";
 import { getProduct } from "@/lib/products/queries";
 
@@ -24,8 +22,6 @@ const backToList = (
 );
 
 export default function ProductDetailPage({ params }: PageProps<"/admin/produtos/[id]">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <div className="-mt-[15px]">
       <Suspense fallback={<DetailSkeleton />}>

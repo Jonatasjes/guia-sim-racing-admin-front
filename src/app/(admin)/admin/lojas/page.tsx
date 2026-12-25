@@ -1,13 +1,11 @@
 import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Card } from "@/components/atoms";
 import { EmptyState, PageHeader, TableSkeleton } from "@/components/molecules";
 import { SellerButton, SellerTable } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 import { getSellers } from "@/lib/prices/queries";
 
 export const metadata: Metadata = {
@@ -16,8 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function SellersPage() {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

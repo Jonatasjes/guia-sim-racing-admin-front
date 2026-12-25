@@ -4,6 +4,217 @@
  */
 
 export interface paths {
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entra com e-mail e senha e devolve o token de acesso.
+         * @description Com mustChangePassword true, a senha é temporária e o token só serve para PUT /auth/password.
+         *     A partir de 5 senhas erradas seguidas, o acesso fica bloqueado por 1 minuto, e o tempo dobra a
+         *     cada nova falha, até 15 minutos. A resposta é a mesma para e-mail inexistente, senha errada e
+         *     acesso bloqueado.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestLoginJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestLoginJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestLoginJson"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseAccessTokenJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseAccessTokenJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseAccessTokenJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Confere se o token ainda dá acesso ao admin.
+         * @description O front não tem o segredo que assina os tokens, então pergunta à API: 204 é acesso liberado, 401 é
+         *     token inválido ou expirado, e 403 é token de senha temporária, que só serve para trocá-la.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ProblemDetails"];
+                        "application/json; ver=1.0": components["schemas"]["ProblemDetails"];
+                        "text/json; ver=1.0": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ProblemDetails"];
+                        "application/json; ver=1.0": components["schemas"]["ProblemDetails"];
+                        "text/json; ver=1.0": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Troca a senha do usuário logado e devolve um token novo, com acesso ao admin.
+         * @description Aceita também o token de quem entrou com senha temporária. Senha atual errada devolve 400 e conta
+         *     como tentativa de login.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestChangePasswordJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestChangePasswordJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestChangePasswordJson"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseAccessTokenJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseAccessTokenJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseAccessTokenJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ProblemDetails"];
+                        "application/json; ver=1.0": components["schemas"]["ProblemDetails"];
+                        "text/json; ver=1.0": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/import": {
         parameters: {
             query?: never;
@@ -2310,10 +2521,24 @@ export interface components {
         PedalSensor: "Potentiometer" | "Hall" | "LoadCell";
         /** @enum {string} */
         Platform: "Pc" | "Ps3" | "Ps4" | "Ps5" | "XboxOne" | "XboxSeries";
+        ProblemDetails: {
+            type?: string | null;
+            title?: string | null;
+            /** Format: int32 */
+            status?: number | null;
+            detail?: string | null;
+            instance?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
         /** @enum {string} */
         ProductType: "WheelBase" | "SteeringWheel" | "Pedal" | "Shifter" | "Handbrake" | "Accessory" | "Kit";
         RequestAddImagesJson: {
             imageUrls?: string[] | null;
+        };
+        RequestChangePasswordJson: {
+            currentPassword?: string | null;
+            newPassword?: string | null;
         };
         RequestCollectionErrorJson: {
             message?: string | null;
@@ -2374,6 +2599,10 @@ export interface components {
             sellerProductCode?: string | null;
             isActive?: boolean;
         };
+        RequestLoginJson: {
+            email?: string | null;
+            password?: string | null;
+        };
         RequestPriceJson: {
             /** Format: double */
             cashPrice?: number;
@@ -2405,6 +2634,12 @@ export interface components {
         };
         RequestUpdateYoutubeUrlJson: {
             youtubeUrl?: string | null;
+        };
+        ResponseAccessTokenJson: {
+            accessToken?: string | null;
+            /** Format: date-time */
+            expiresAt?: string;
+            mustChangePassword?: boolean;
         };
         ResponseAccessoryDetailsJson: {
             accessoryType?: components["schemas"]["AccessoryType"];

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import { PRODUCT_BRANDS_TAG } from "@/lib/products/queries";
 import type { DeleteProductState } from "@/types/product";
@@ -15,9 +16,8 @@ import type { DeleteProductState } from "@/types/product";
  */
 export async function deleteProduct(id: string, name: string, redirectTo?: string): Promise<DeleteProductState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   try {
     const { error, response } = await api.DELETE("/api/v1/products/{id}", { params: { path: { id } } });

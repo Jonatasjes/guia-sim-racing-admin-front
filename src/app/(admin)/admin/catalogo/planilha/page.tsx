@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { DownloadLink } from "@/components/atoms";
 import { PageHeader } from "@/components/molecules";
 import { ImportCatalogForm, ImportGuide } from "@/components/organisms";
-import { env } from "@/lib/config/env";
 
 export const metadata: Metadata = {
   title: "Planilha do catálogo",
@@ -12,8 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default function CatalogSpreadsheetPage() {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

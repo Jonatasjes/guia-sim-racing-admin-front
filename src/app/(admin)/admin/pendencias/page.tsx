@@ -1,6 +1,5 @@
 import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card, Skeleton } from "@/components/atoms";
@@ -8,7 +7,6 @@ import { EmptyState, PageHeader, TableSkeleton } from "@/components/molecules";
 import { PendingList, PendingTabs } from "@/components/organisms";
 import { PENDING_PAGE_SIZE, pendingTabOf, type PendingTab } from "@/lib/catalog/pending";
 import { getPendingCounts, getPendingPage } from "@/lib/catalog/pending-queries";
-import { env } from "@/lib/config/env";
 
 export const metadata: Metadata = {
   title: "Pendências do catálogo",
@@ -18,8 +16,6 @@ export const metadata: Metadata = {
 type SearchParams = PageProps<"/admin/pendencias">["searchParams"];
 
 export default function PendingPage({ searchParams }: PageProps<"/admin/pendencias">) {
-  if (!env.adminEnabled) notFound();
-
   return (
     <>
       <PageHeader

@@ -4,15 +4,15 @@ import { refresh } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import type { PriceActionState, SellerInput } from "@/types/price";
 
 /** Cadastra a loja (id null) ou substitui os dados da que já existe. */
 export async function saveSeller(id: string | null, input: SellerInput): Promise<PriceActionState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   const body = {
     name: input.name.trim(),

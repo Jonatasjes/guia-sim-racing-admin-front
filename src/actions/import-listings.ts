@@ -4,15 +4,15 @@ import { refresh } from "next/cache";
 
 import { api } from "@/lib/api/client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
+import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import type { ImportListingsState, SheetRow } from "@/types/price";
 
 /** Confere (dryRun) ou grava as linhas da planilha de preços do produto. */
 export async function importListings(productId: string, rows: SheetRow[], dryRun: boolean): Promise<ImportListingsState> {
   // Server Actions são endpoints públicos: a checagem precisa estar aqui também.
-  if (!env.adminEnabled) {
-    return { status: "error", errors: ["Área administrativa desativada."] };
-  }
+  const accessError = await getAccessError();
+  if (accessError) return { status: "error", errors: [accessError] };
 
   const body = {
     dryRun,
