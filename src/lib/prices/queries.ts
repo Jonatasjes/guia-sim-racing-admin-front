@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { toRow } from "@/lib/products/queries";
@@ -74,7 +74,7 @@ function toListing(item: ApiListing): ListingRow {
 /** Totais para os cartões da visão geral. */
 export async function getPriceSummary(): Promise<Result<PriceSummary>> {
   try {
-    const { data, error } = await api.GET("/api/v1/prices/summary");
+    const { data, error } = await adminApi.GET("/api/v1/prices/summary");
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
     return {
@@ -102,7 +102,7 @@ export async function getPrices(
   onlyActive = false,
 ): Promise<Result<PricePage>> {
   try {
-    const { data, error } = await api.GET("/api/v1/prices", {
+    const { data, error } = await adminApi.GET("/api/v1/prices", {
       params: {
         query: {
           page,
@@ -139,7 +139,7 @@ export async function getPrices(
 /** Preços do produto, com todos os anúncios. */
 export async function getProductPrices(productId: string): Promise<FoundResult<ProductPrices>> {
   try {
-    const { data, error, response } = await api.GET("/api/v1/products/{id}/prices", { params: { path: { id: productId } } });
+    const { data, error, response } = await adminApi.GET("/api/v1/products/{id}/prices", { params: { path: { id: productId } } });
 
     if (response.status === 404) return { status: "not-found" };
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
@@ -155,7 +155,7 @@ export async function getProductPrices(productId: string): Promise<FoundResult<P
 /** Histórico de preços do produto nos últimos dias, uma série por anúncio. */
 export async function getPriceHistory(productId: string, days: number): Promise<Result<PriceSeries[]>> {
   try {
-    const { data, error } = await api.GET("/api/v1/products/{id}/prices/history", {
+    const { data, error } = await adminApi.GET("/api/v1/products/{id}/prices/history", {
       params: { path: { id: productId }, query: { days } },
     });
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
@@ -184,7 +184,7 @@ export async function getPriceHistory(productId: string, days: number): Promise<
 /** Quem já vendeu no marketplace, do mais usado para o menos usado. */
 export async function getSoldByNames(sellerId: string): Promise<Result<string[]>> {
   try {
-    const { data, error } = await api.GET("/api/v1/sellers/{id}/sold-by", { params: { path: { id: sellerId } } });
+    const { data, error } = await adminApi.GET("/api/v1/sellers/{id}/sold-by", { params: { path: { id: sellerId } } });
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
     return { status: "ok", data };
@@ -198,7 +198,7 @@ export async function getSoldByNames(sellerId: string): Promise<Result<string[]>
 /** Todas as lojas, em ordem alfabética, com a situação da coleta. */
 export async function getSellers(): Promise<Result<SellerRow[]>> {
   try {
-    const { data, error } = await api.GET("/api/v1/sellers");
+    const { data, error } = await adminApi.GET("/api/v1/sellers");
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
     return {

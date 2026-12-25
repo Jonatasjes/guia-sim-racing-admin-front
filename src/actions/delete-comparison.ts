@@ -1,6 +1,6 @@
 "use server";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -13,7 +13,7 @@ export async function deleteComparison(id: string): Promise<ComparisonActionStat
   if (accessError) return { status: "error", errors: [accessError] };
 
   try {
-    const { error, response } = await api.DELETE("/api/v1/comparisons/{id}", { params: { path: { id } } });
+    const { error, response } = await adminApi.DELETE("/api/v1/comparisons/{id}", { params: { path: { id } } });
 
     if (error || !response.ok) return { status: "error", errors: getErrorMessages(error) };
   } catch (error) {

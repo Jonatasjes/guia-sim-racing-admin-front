@@ -1,13 +1,12 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
-import { PRODUCT_BRANDS_TAG } from "@/lib/products/queries";
 import type { DeleteProductState } from "@/types/product";
 
 /**
@@ -20,7 +19,7 @@ export async function deleteProduct(id: string, name: string, redirectTo?: strin
   if (accessError) return { status: "error", errors: [accessError] };
 
   try {
-    const { error, response } = await api.DELETE("/api/v1/products/{id}", { params: { path: { id } } });
+    const { error, response } = await adminApi.DELETE("/api/v1/products/{id}", { params: { path: { id } } });
 
     if (error || !response.ok) {
       return { status: "error", errors: getErrorMessages(error) };
@@ -30,9 +29,8 @@ export async function deleteProduct(id: string, name: string, redirectTo?: strin
     return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
   }
 
-  // A marca pode ter saído do catálogo junto com o produto. O updateTag também refaz a
-  // página atual, então a lista já volta sem o produto excluído.
-  updateTag(PRODUCT_BRANDS_TAG);
+  // Refaz a página atual: a lista já volta sem o produto excluído.
+  refresh();
 
   if (redirectTo) redirect(redirectTo);
 

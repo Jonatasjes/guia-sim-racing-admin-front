@@ -64,8 +64,8 @@ export function ComparisonList({ productId, result }: { productId: string; resul
               <p className="mt-0.5 text-xs text-muted">{comparison.products.map((product) => product.name).join(" · ")}</p>
               {comparison.isPending && (
                 <p className="mt-1 text-xs text-warn">
-                  {comparison.products.length < 2
-                    ? "Pendente: precisa de pelo menos 2 produtos para aparecer no site."
+                  {comparison.products.filter((product) => product.isActive).length < 2
+                    ? "Pendente: precisa de pelo menos 2 produtos ativos para aparecer no site."
                     : "Pendente: os produtos são de tipos diferentes, então não aparece no site."}
                 </p>
               )}

@@ -22,7 +22,8 @@ Front em Next.js (App Router) que consome a API .NET do repositório `GuiaSimRac
 
 - Leituras: Server Components chamam a API direto, usando `"use cache"` + `cacheLife` quando o dado pode ser compartilhado entre usuários (o projeto usa Cache Components).
 - Mutações: Server Actions (`actions/`).
-- O browser nunca chama a API .NET: a URL fica em `API_URL` (sem `NEXT_PUBLIC_`) e o client (`lib/api/client.ts`) é `server-only`. Sem CORS e sem token no JS do browser.
+- O browser nunca chama a API .NET: a URL fica em `API_URL` (sem `NEXT_PUBLIC_`) e o client é `server-only`. Sem CORS e sem token no JS do browser.
+- São dois clients: `adminApi` (`lib/api/admin-client.ts`) manda o token de quem está logado e é o do admin; `api` (`lib/api/client.ts`) não manda nada e é o do site público, que só recebe o que um visitante pode ver.
 - Route Handlers (`app/api/...`) entram só quando algo no client precisar de um endpoint HTTP (polling, bibliotecas de terceiros) ou em ações fora do React, como sair e baixar a planilha.
 
 **Contrato tipado a partir do Swagger.** `schema.d.ts` é gerado pelo `openapi-typescript` e o client usa `openapi-fetch`, então rota, parâmetros e respostas são checados em tempo de compilação. Mudou um endpoint na API → `npm run api:types` → o TypeScript aponta o que quebrou no front.

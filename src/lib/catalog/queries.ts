@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import type { CatalogSummary } from "@/types/catalog-summary";
@@ -12,7 +12,7 @@ type Result<T> = { status: "ok"; data: T } | { status: "error"; errors: string[]
 /** Totais do catálogo para o painel inicial (GET /catalog/summary). */
 export async function getCatalogSummary(): Promise<Result<CatalogSummary>> {
   try {
-    const { data, error } = await api.GET("/api/v1/catalog/summary");
+    const { data, error } = await adminApi.GET("/api/v1/catalog/summary");
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
     return {

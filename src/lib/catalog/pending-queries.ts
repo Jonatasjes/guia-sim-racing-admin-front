@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { CATALOG_STATUS_LABELS, COMPONENT_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
@@ -43,7 +43,7 @@ export async function getPendingPage(tab: PendingTab, page: number, pageSize: nu
     }
 
     if (tab.kind === "product") {
-      const { data, error } = await api.POST("/api/v1/products/filter", { params: { query }, body: tab.filter });
+      const { data, error } = await adminApi.POST("/api/v1/products/filter", { params: { query }, body: tab.filter });
       if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
       return {
@@ -65,7 +65,7 @@ export async function getPendingPage(tab: PendingTab, page: number, pageSize: nu
       };
     }
 
-    const { data, error } = await api.GET("/api/v1/components", { params: { query: { ...query, ...tab.query } } });
+    const { data, error } = await adminApi.GET("/api/v1/components", { params: { query: { ...query, ...tab.query } } });
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
     return {

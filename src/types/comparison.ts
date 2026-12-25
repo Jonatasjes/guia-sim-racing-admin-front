@@ -14,7 +14,7 @@ export type ComparisonRow = {
   title: string;
   summary: string | null;
   status: ComparisonStatus;
-  /** Ficou com menos de 2 produtos ou com tipos diferentes: não aparece no site até ser corrigida. */
+  /** Ficou com menos de 2 produtos ativos ou com tipos diferentes: não aparece no site até ser corrigida. */
   isPending: boolean;
   products: ProductRow[];
 };

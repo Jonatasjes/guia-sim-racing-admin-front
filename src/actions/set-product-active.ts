@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -15,7 +15,7 @@ export async function setProductActive(productId: string, isActive: boolean): Pr
   if (accessError) return { status: "error", errors: [accessError] };
 
   try {
-    const { error, response } = await api.PUT("/api/v1/products/{id}/active", {
+    const { error, response } = await adminApi.PUT("/api/v1/products/{id}/active", {
       params: { path: { id: productId } },
       body: { isActive },
     });

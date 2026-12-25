@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -19,8 +19,8 @@ export async function addImages(target: ImagesTarget, id: string, imageUrls: str
     const request = { params: { path: { id } }, body: { imageUrls } };
     const { error } =
       target === "product"
-        ? await api.POST("/api/v1/products/{id}/images", request)
-        : await api.POST("/api/v1/components/{id}/images", request);
+        ? await adminApi.POST("/api/v1/products/{id}/images", request)
+        : await adminApi.POST("/api/v1/components/{id}/images", request);
 
     if (error) return { status: "error", errors: getErrorMessages(error) };
   } catch (error) {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { toComponent } from "@/lib/products/detail";
@@ -16,7 +16,7 @@ const pieceName = (brand?: string | null, model?: string | null) => [brand, mode
 /** Uma página da listagem de componentes. */
 export async function getComponents(filters: ComponentFilters, page: number, pageSize: number): Promise<Result<ComponentPage>> {
   try {
-    const { data, error } = await api.GET("/api/v1/components", {
+    const { data, error } = await adminApi.GET("/api/v1/components", {
       params: {
         query: {
           page,
@@ -60,7 +60,7 @@ export type ComponentResult = { status: "ok"; data: ComponentPageDetail } | { st
 /** A peça com ficha técnica, imagens, compatibilidades e os produtos que a contêm. */
 export async function getComponent(id: string): Promise<ComponentResult> {
   try {
-    const { data, error, response } = await api.GET("/api/v1/components/{id}", { params: { path: { id } } });
+    const { data, error, response } = await adminApi.GET("/api/v1/components/{id}", { params: { path: { id } } });
 
     if (response.status === 404) return { status: "not-found" };
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };

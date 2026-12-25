@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { toRow } from "@/lib/products/queries";
@@ -25,7 +25,7 @@ export type ComparisonListResult = { status: "ok"; data: ComparisonRow[] } | { s
 /** Comparações em que o produto aparece, incluindo rascunhos e pendentes. */
 export async function getProductComparisons(productId: string): Promise<ComparisonListResult> {
   try {
-    const { data, error } = await api.GET("/api/v1/comparisons", { params: { query: { page: 1, pageSize: 100, productId } } });
+    const { data, error } = await adminApi.GET("/api/v1/comparisons", { params: { query: { page: 1, pageSize: 100, productId } } });
 
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
@@ -42,7 +42,7 @@ export type ComparisonResult = { status: "ok"; data: ComparisonDetail } | { stat
 /** A comparação com o texto, para edição. */
 export async function getComparison(id: string): Promise<ComparisonResult> {
   try {
-    const { data, error, response } = await api.GET("/api/v1/comparisons/{id}", { params: { path: { id } } });
+    const { data, error, response } = await adminApi.GET("/api/v1/comparisons/{id}", { params: { path: { id } } });
 
     if (response.status === 404) return { status: "not-found" };
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };

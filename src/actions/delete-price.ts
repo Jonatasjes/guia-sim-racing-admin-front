@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -15,7 +15,7 @@ export async function deletePrice(listingId: string, priceId: string): Promise<P
   if (accessError) return { status: "error", errors: [accessError] };
 
   try {
-    const { error, response } = await api.DELETE("/api/v1/listings/{id}/prices/{priceId}", {
+    const { error, response } = await adminApi.DELETE("/api/v1/listings/{id}/prices/{priceId}", {
       params: { path: { id: listingId, priceId } },
     });
 

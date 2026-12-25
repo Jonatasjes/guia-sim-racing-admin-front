@@ -382,8 +382,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Lista todas as comparações para o admin, da alterada mais recentemente para a mais antiga.
-         * @description Inclui rascunhos e pendentes (isPending). A paginação segue as mesmas regras da listagem de produtos.
+         * Lista as comparações, da alterada mais recentemente para a mais antiga.
+         * @description No admin, inclui rascunhos e pendentes (isPending). Sem login, só vêm as que o site mostra. A paginação segue as mesmas regras da listagem de produtos.
          */
         get: {
             parameters: {
@@ -626,7 +626,8 @@ export interface paths {
         };
         /**
          * Busca uma comparação pelo slug para a página dela no site, com a ficha de cada produto.
-         * @description Rascunhos e comparações pendentes (menos de 2 produtos ou tipos diferentes) respondem 404.
+         * @description Rascunhos e comparações pendentes (menos de 2 produtos ativos ou tipos diferentes) respondem 404. Produtos
+         *     desativados ficam de fora.
          */
         get: {
             parameters: {
@@ -858,6 +859,52 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tudo o que a página inicial do site mostra, numa chamada só.
+         * @description Traz os tipos e os níveis com algum produto, até 8 produtos com preço válido, 4 comparações e 6 reviews.
+         *     Só entra o que um visitante pode ver, mesmo com login. Uma lista vazia quer dizer que a seção não tem
+         *     conteúdo.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseHomeJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseHomeJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseHomeJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1367,7 +1414,8 @@ export interface paths {
          * Lista os produtos em ordem alfabética, de forma paginada.
          * @description Valores fora do intervalo não geram erro: página menor que 1 vira 1, quantidade menor
          *     que 1 vira 10 e quantidade acima de 100 vira 100. A resposta informa a página e a
-         *     quantidade usadas, além do total de produtos.
+         *     quantidade usadas, além do total de produtos. Cada produto traz o melhor preço, se houver. Sem login,
+         *     só vêm os produtos ativados.
          */
         get: {
             parameters: {
@@ -1392,9 +1440,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
-                        "application/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
-                        "text/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductCardJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductCardJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductCardJsonResponseListPaginatedJson"];
                     };
                 };
             };
@@ -1421,6 +1469,7 @@ export interface paths {
          * @description Filtros não enviados (ou listas vazias) não restringem o resultado. Filtros diferentes
          *     se somam (E); dentro de uma lista, vale qualquer valor (OU). A paginação segue as mesmas
          *     regras da listagem. Se compatibleWithProductId não existir, a resposta é 404.
+         *     Sem login, só traz os produtos ativados, seja qual for o isActive enviado.
          */
         post: {
             parameters: {
@@ -1451,9 +1500,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
-                        "application/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
-                        "text/json; ver=1.0": components["schemas"]["ResponseProductSummaryJsonResponseListPaginatedJson"];
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductCardJsonResponseListPaginatedJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductCardJsonResponseListPaginatedJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductCardJsonResponseListPaginatedJson"];
                     };
                 };
                 /** @description Bad Request */
@@ -1497,7 +1546,7 @@ export interface paths {
          * Busca um produto pelo id, com tudo o que se relaciona a ele.
          * @description Traz os dados do produto, os componentes que vêm nele (cada um com os detalhes do seu
          *     tipo: base, volante, pedal, câmbio, freio de mão ou acessório) e as compatibilidades
-         *     de cada componente.
+         *     de cada componente. Sem login, um produto desativado responde 404.
          */
         get: {
             parameters: {
@@ -1588,6 +1637,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/slug/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Busca um produto pelo slug, para a página dele no site. A resposta é a mesma da busca pelo id.
+         * @description O slug é criado a partir do nome quando o produto entra no catálogo e não muda depois. Sem login, um
+         *     produto desativado responde 404.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Endereço do produto (ex.: base-moza-r5). */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseProductJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseProductJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseProductJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{id}/comparisons": {
         parameters: {
             query?: never;
@@ -1598,7 +1706,7 @@ export interface paths {
         /**
          * Lista as comparações publicadas em que o produto aparece, para a página dele no site.
          * @description Da alterada mais recentemente para a mais antiga. Rascunhos e comparações pendentes (menos de
-         *     2 produtos ou tipos diferentes) não entram. O texto completo vem na busca da comparação pelo slug.
+         *     2 produtos ativos ou tipos diferentes) não entram, e um produto desativado responde 404. O texto completo vem na busca da comparação pelo slug.
          */
         get: {
             parameters: {
@@ -1654,7 +1762,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Preços do produto: melhor preço, média e todos os anúncios, inclusive os inativos. */
+        /**
+         * Preços do produto: melhor preço, média e anúncios.
+         * @description No admin vêm todos os anúncios. Sem login, só os que o site pode mostrar: ficam de fora os inativos, os
+         *     sem preço e os com preço suspeito, e o erro da coleta não aparece. Um produto desativado responde 404.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1709,7 +1821,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Histórico de preços do produto para o gráfico, separado por anúncio. */
+        /**
+         * Histórico de preços do produto para o gráfico, separado por anúncio.
+         * @description Sem login, ficam de fora os anúncios inativos e o preço atual que estiver suspeito, e um produto
+         *     desativado responde 404.
+         */
         get: {
             parameters: {
                 query?: {
@@ -2656,6 +2772,10 @@ export interface components {
             /** Format: double */
             cashPrice?: number;
             /** Format: double */
+            installmentPrice?: number | null;
+            /** Format: int32 */
+            installmentCount?: number | null;
+            /** Format: double */
             shippingPrice?: number | null;
             /** Format: date-time */
             collectedAt?: string;
@@ -2709,6 +2829,7 @@ export interface components {
             id?: string;
             sku?: string | null;
             name?: string | null;
+            slug?: string | null;
             brand?: string | null;
             model?: string | null;
             series?: string | null;
@@ -2762,6 +2883,7 @@ export interface components {
             id?: string;
             /** Format: uuid */
             productId?: string | null;
+            productSlug?: string | null;
             sku?: string | null;
             componentType?: components["schemas"]["ComponentType"];
             brand?: string | null;
@@ -2805,6 +2927,7 @@ export interface components {
             mainImageUrl?: string | null;
             /** Format: uuid */
             productId?: string | null;
+            productSlug?: string | null;
         };
         ResponseComponentSummaryJson: {
             /** Format: uuid */
@@ -2844,6 +2967,13 @@ export interface components {
             maxForceKg?: number | null;
             adjustableTension?: boolean | null;
             combinedWith?: components["schemas"]["ResponseComponentReferenceJson"];
+        };
+        ResponseHomeJson: {
+            productTypes?: components["schemas"]["ResponseProductTypeCountJson"][] | null;
+            targetLevels?: components["schemas"]["ResponseTargetLevelCountJson"][] | null;
+            offers?: components["schemas"]["ResponseProductCardJson"][] | null;
+            comparisons?: components["schemas"]["ResponseComparisonSummaryJson"][] | null;
+            reviews?: components["schemas"]["ResponseProductReviewJson"][] | null;
         };
         ResponseImagesJson: {
             mainImageUrl?: string | null;
@@ -2942,11 +3072,42 @@ export interface components {
             /** Format: date-time */
             lastCollectedAt?: string | null;
         };
+        ResponseProductCardJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string | null;
+            name?: string | null;
+            slug?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            isActive?: boolean;
+            productType?: components["schemas"]["ProductType"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            targetLevel?: components["schemas"]["TargetLevel"];
+            imageUrl?: string | null;
+            bestPrice?: components["schemas"]["ResponseBestPriceJson"];
+            /** Format: double */
+            peakTorqueNm?: number | null;
+            /** Format: double */
+            loadCellCapacityKg?: number | null;
+        };
+        ResponseProductCardJsonResponseListPaginatedJson: {
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+            items?: components["schemas"]["ResponseProductCardJson"][] | null;
+        };
         ResponseProductComponentJson: {
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
             productId?: string | null;
+            productSlug?: string | null;
             sku?: string | null;
             componentType?: components["schemas"]["ComponentType"];
             brand?: string | null;
@@ -2974,6 +3135,7 @@ export interface components {
             id?: string;
             sku?: string | null;
             name?: string | null;
+            slug?: string | null;
             brand?: string | null;
             model?: string | null;
             series?: string | null;
@@ -3032,11 +3194,12 @@ export interface components {
             totalCount?: number;
             items?: components["schemas"]["ResponseProductPricingJson"][] | null;
         };
-        ResponseProductSummaryJson: {
+        ResponseProductReviewJson: {
             /** Format: uuid */
             id?: string;
             sku?: string | null;
             name?: string | null;
+            slug?: string | null;
             brand?: string | null;
             model?: string | null;
             series?: string | null;
@@ -3046,15 +3209,26 @@ export interface components {
             platforms?: components["schemas"]["Platform"][] | null;
             targetLevel?: components["schemas"]["TargetLevel"];
             imageUrl?: string | null;
+            /** Format: date-time */
+            publishedAt?: string;
+            hasText?: boolean;
+            youtubeUrl?: string | null;
         };
-        ResponseProductSummaryJsonResponseListPaginatedJson: {
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
-            /** Format: int32 */
-            totalCount?: number;
-            items?: components["schemas"]["ResponseProductSummaryJson"][] | null;
+        ResponseProductSummaryJson: {
+            /** Format: uuid */
+            id?: string;
+            sku?: string | null;
+            name?: string | null;
+            slug?: string | null;
+            brand?: string | null;
+            model?: string | null;
+            series?: string | null;
+            status?: components["schemas"]["CatalogStatus"];
+            isActive?: boolean;
+            productType?: components["schemas"]["ProductType"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            targetLevel?: components["schemas"]["TargetLevel"];
+            imageUrl?: string | null;
         };
         ResponseProductTypeCountJson: {
             productType?: components["schemas"]["ProductType"];
@@ -3101,6 +3275,11 @@ export interface components {
             quickReleaseStandard?: string | null;
             /** Format: int32 */
             diameterMm?: number | null;
+        };
+        ResponseTargetLevelCountJson: {
+            targetLevel?: components["schemas"]["TargetLevel"];
+            /** Format: int32 */
+            count?: number;
         };
         ResponseWheelBaseDetailsJson: {
             driveType?: components["schemas"]["WheelBaseDriveType"];

@@ -1,7 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -20,7 +20,7 @@ export async function GET() {
   if (accessError) return new Response(accessError, { status: 401, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
   try {
-    const { data, error, response } = await api.GET("/api/v1/catalog/export", { parseAs: "stream" });
+    const { data, error, response } = await adminApi.GET("/api/v1/catalog/export", { parseAs: "stream" });
 
     if (error || !data || !response.ok) {
       const message = getErrorMessages(error).join(" ") || "Não foi possível exportar a planilha.";

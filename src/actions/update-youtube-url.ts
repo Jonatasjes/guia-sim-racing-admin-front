@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -15,7 +15,7 @@ export async function updateYoutubeUrl(productId: string, youtubeUrl: string | n
   if (accessError) return { status: "error", errors: [accessError] };
 
   try {
-    const { error, response } = await api.PUT("/api/v1/products/{id}/youtube", {
+    const { error, response } = await adminApi.PUT("/api/v1/products/{id}/youtube", {
       params: { path: { id: productId } },
       body: { youtubeUrl: youtubeUrl?.trim() || null },
     });

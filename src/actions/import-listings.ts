@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -29,7 +29,7 @@ export async function importListings(productId: string, rows: SheetRow[], dryRun
   };
 
   try {
-    const { data, error, response } = await api.POST("/api/v1/products/{id}/listings/import", { params: { path: { id: productId } }, body });
+    const { data, error, response } = await adminApi.POST("/api/v1/products/{id}/listings/import", { params: { path: { id: productId } }, body });
 
     if (error || !response.ok) return { status: "error", errors: getErrorMessages(error) };
 

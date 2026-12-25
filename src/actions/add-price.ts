@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -15,7 +15,7 @@ export async function addPrice(listingId: string, input: PriceInput): Promise<Pr
   if (accessError) return { status: "error", errors: [accessError] };
 
   try {
-    const { error, response } = await api.POST("/api/v1/listings/{id}/prices", { params: { path: { id: listingId } }, body: input });
+    const { error, response } = await adminApi.POST("/api/v1/listings/{id}/prices", { params: { path: { id: listingId } }, body: input });
 
     if (error || !response.ok) return { status: "error", errors: getErrorMessages(error) };
   } catch (error) {

@@ -1,12 +1,11 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
-import { PRODUCT_BRANDS_TAG } from "@/lib/products/queries";
 
 import type { ImportCatalogState } from "@/types/catalog-import";
 
@@ -37,7 +36,7 @@ export async function importCatalog(
   }
 
   try {
-    const { data, error } = await api.POST("/api/v1/catalog/import", {
+    const { data, error } = await adminApi.POST("/api/v1/catalog/import", {
       // O Swagger descreve o arquivo como string binária; aqui ele vai como File.
       body: { file: file as unknown as string },
       bodySerializer: () => {
@@ -51,8 +50,8 @@ export async function importCatalog(
       return { status: "error", errors: getErrorMessages(error) };
     }
 
-    // A planilha pode ter trazido marcas novas: a lista do filtro de produtos é refeita.
-    updateTag(PRODUCT_BRANDS_TAG);
+    // Refaz a página com os dados novos.
+    refresh();
 
     return { status: "success", result: data };
   } catch (error) {

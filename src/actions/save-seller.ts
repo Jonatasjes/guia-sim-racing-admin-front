@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { api } from "@/lib/api/client";
+import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getAccessError } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
@@ -23,8 +23,8 @@ export async function saveSeller(id: string | null, input: SellerInput): Promise
 
   try {
     const { error, response } = id
-      ? await api.PUT("/api/v1/sellers/{id}", { params: { path: { id } }, body })
-      : await api.POST("/api/v1/sellers", { body });
+      ? await adminApi.PUT("/api/v1/sellers/{id}", { params: { path: { id } }, body })
+      : await adminApi.POST("/api/v1/sellers", { body });
 
     if (error || !response.ok) return { status: "error", errors: getErrorMessages(error) };
   } catch (error) {
