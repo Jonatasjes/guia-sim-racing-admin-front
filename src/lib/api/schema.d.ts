@@ -2821,6 +2821,7 @@ export interface components {
             title?: string | null;
             summary?: string | null;
             content?: string | null;
+            youtubeUrl?: string | null;
             productType?: components["schemas"]["ProductType"];
             /** Format: date-time */
             updatedAt?: string;
