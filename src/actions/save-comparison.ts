@@ -17,6 +17,7 @@ export async function saveComparison(id: string | null, input: ComparisonInput):
     slug: input.slug.trim() || null,
     summary: input.summary.trim() || null,
     content: input.content,
+    youtubeUrl: input.youtubeUrl.trim() || null,
     status: input.status,
     productIds: input.productIds,
   };

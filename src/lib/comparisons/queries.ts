@@ -47,7 +47,7 @@ export async function getComparison(id: string): Promise<ComparisonResult> {
     if (response.status === 404) return { status: "not-found" };
     if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
-    return { status: "ok", data: { ...toComparisonRow(data), content: data.content ?? null } };
+    return { status: "ok", data: { ...toComparisonRow(data), content: data.content ?? null, youtubeUrl: data.youtubeUrl ?? null } };
   } catch (error) {
     unstable_rethrow(error);
     console.error(`[getComparison] Falha ao chamar a API em ${env.apiUrl}`, error);

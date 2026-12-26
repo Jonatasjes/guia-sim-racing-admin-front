@@ -2664,6 +2664,7 @@ export interface components {
             slug?: string | null;
             summary?: string | null;
             content?: string | null;
+            youtubeUrl?: string | null;
             status?: components["schemas"]["ComparisonStatus"];
             productIds?: string[] | null;
         };
@@ -2811,6 +2812,7 @@ export interface components {
             updatedAt?: string;
             products?: components["schemas"]["ResponseProductSummaryJson"][] | null;
             content?: string | null;
+            youtubeUrl?: string | null;
         };
         ResponseComparisonPageJson: {
             /** Format: uuid */

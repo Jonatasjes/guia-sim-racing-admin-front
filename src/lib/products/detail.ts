@@ -237,6 +237,18 @@ export function toProductDetail(product: ApiProduct): ProductDetail {
   };
 }
 
+const YOUTUBE_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"];
+
+/** Mesma regra da API: link http/https de um domínio do YouTube. */
+export function isYoutubeUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && YOUTUBE_HOSTS.includes(url.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 /** Id do vídeo do YouTube em links watch, youtu.be, shorts e embed. Null se não reconhecer. */
 export function youtubeVideoId(url: string | null): string | null {
   if (!url) return null;

@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { deleteComparison } from "@/actions/delete-comparison";
 import { saveComparison } from "@/actions/save-comparison";
 import { Button, ButtonLink, Card, IconButton, Tag } from "@/components/atoms";
-import { Dialog, ErrorAlert, ProductThumbnail } from "@/components/molecules";
+import { Dialog, ErrorAlert, ProductThumbnail, YoutubeUrlField } from "@/components/molecules";
 import { useUnsavedWarning } from "@/lib/hooks/use-unsaved-warning";
 import { COMPARISON_STATUS_LABELS, PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
 import { formatImageLink } from "@/lib/utils/format-image-link";
@@ -38,18 +38,20 @@ type ComparisonEditorProps = {
     slug: string;
     summary: string;
     content: string;
+    youtubeUrl: string;
     status: ComparisonStatus;
     products: ProductRow[];
   };
 };
 
-/** Formulário da comparação: produtos, título, resumo e texto. */
+/** Formulário da comparação: produtos, título, resumo, vídeo e texto. */
 export function ComparisonEditor({ productId, productType, comparisonId, initial }: ComparisonEditorProps) {
   const router = useRouter();
   const [title, setTitle] = useState(initial.title);
   const [slug, setSlug] = useState(initial.slug);
   const [summary, setSummary] = useState(initial.summary);
   const [content, setContent] = useState<string | null>(initial.content || null);
+  const [youtubeUrl, setYoutubeUrl] = useState(initial.youtubeUrl);
   const [products, setProducts] = useState(initial.products);
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -92,6 +94,7 @@ export function ComparisonEditor({ productId, productType, comparisonId, initial
         slug,
         summary,
         content,
+        youtubeUrl,
         status,
         productIds: products.map((product) => product.id),
       });
@@ -214,6 +217,17 @@ export function ComparisonEditor({ productId, productType, comparisonId, initial
               : "Letras minúsculas sem acento, números e hífens. Vazio: é criado a partir do título."}
           </p>
         </div>
+
+        <YoutubeUrlField
+          id="comparison-youtube"
+          label={
+            <>
+              Vídeo do YouTube <span className="font-normal text-muted">(opcional)</span>
+            </>
+          }
+          value={youtubeUrl}
+          onChange={edit(setYoutubeUrl)}
+        />
       </Card>
 
       <div>

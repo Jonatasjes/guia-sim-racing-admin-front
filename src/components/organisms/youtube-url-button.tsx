@@ -1,25 +1,12 @@
 "use client";
 
 import { Video } from "lucide-react";
-import Image from "next/image";
 import { useState, useTransition } from "react";
 
 import { updateYoutubeUrl } from "@/actions/update-youtube-url";
 import { Button, type ButtonVariant } from "@/components/atoms";
-import { Dialog, ErrorAlert } from "@/components/molecules";
-import { youtubeVideoId } from "@/lib/products/detail";
-
-const YOUTUBE_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"];
-
-/** Mesma regra da API: link http/https de um domínio do YouTube. */
-function isYoutubeUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return (url.protocol === "http:" || url.protocol === "https:") && YOUTUBE_HOSTS.includes(url.hostname.toLowerCase());
-  } catch {
-    return false;
-  }
-}
+import { Dialog, ErrorAlert, YoutubeUrlField } from "@/components/molecules";
+import { isYoutubeUrl } from "@/lib/products/detail";
 
 type YoutubeUrlButtonProps = {
   productId: string;
@@ -38,8 +25,6 @@ export function YoutubeUrlButton({ productId, productName, currentUrl, variant =
 
   const url = value.trim();
   const valid = url !== "" && isYoutubeUrl(url);
-  const videoId = valid ? youtubeVideoId(url) : null;
-  const inputError = url !== "" && !valid ? "Cole um link do YouTube (youtube.com ou youtu.be)." : null;
 
   function openDialog() {
     setValue(currentUrl ?? "");
@@ -85,42 +70,9 @@ export function YoutubeUrlButton({ productId, productName, currentUrl, variant =
         }
       >
         <div className="text-foreground">
-          <label htmlFor={`youtube-${productId}`} className="mb-1.5 mt-[15px] block text-sm font-semibold">
-            Link do vídeo
-          </label>
-          <input
-            id={`youtube-${productId}`}
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder="https://www.youtube.com/watch?v=..."
-            aria-invalid={inputError ? true : undefined}
-            className="h-10 w-full rounded-[7px] border border-strong bg-background px-[11px] text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-muted aria-invalid:border-error"
-          />
-          <p className="mt-1 text-xs text-muted">Aceita links do youtube.com e do youtu.be, inclusive Shorts.</p>
-          {inputError && (
-            <p role="alert" className="mt-1.5 text-xs text-error">
-              {inputError}
-            </p>
-          )}
-
-          {videoId && (
-            <div className="mt-3 flex items-center gap-3 rounded-[7px] border border-line p-2">
-              <Image
-                src={`https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`}
-                alt=""
-                width={120}
-                height={68}
-                unoptimized
-                className="h-[68px] w-[120px] shrink-0 rounded-md bg-sub object-cover"
-              />
-              <span className="text-xs text-muted">
-                Vídeo reconhecido: <span className="font-mono text-foreground">{videoId}</span>
-              </span>
-            </div>
-          )}
+          <div className="mt-[15px]">
+            <YoutubeUrlField id={`youtube-${productId}`} label="Link do vídeo" value={value} onChange={setValue} />
+          </div>
 
           {serverErrors.length > 0 && (
             <div className="mt-3">

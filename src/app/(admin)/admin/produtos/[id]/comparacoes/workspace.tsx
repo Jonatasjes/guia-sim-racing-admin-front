@@ -85,6 +85,7 @@ export async function ComparisonWorkspace({ params }: { params: Promise<{ id: st
           slug: comparison?.slug ?? "",
           summary: comparison?.summary ?? "",
           content: toReviewHtml(comparison?.content),
+          youtubeUrl: comparison?.youtubeUrl ?? "",
           status: comparison?.status ?? "Draft",
           products: comparison?.products ?? [toProductRow(product)],
         }}

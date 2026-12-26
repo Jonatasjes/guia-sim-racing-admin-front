@@ -33,3 +33,4 @@ export { TableSkeleton } from "./table-skeleton";
 export { TextField, fieldClassName } from "./text-field";
 export { ThemeToggle } from "./theme-toggle";
 export { YouTubeEmbed } from "./youtube-embed";
+export { YoutubeUrlField } from "./youtube-url-field";

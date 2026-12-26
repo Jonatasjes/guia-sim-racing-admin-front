@@ -22,6 +22,8 @@ export type ComparisonRow = {
 export type ComparisonDetail = ComparisonRow & {
   /** Texto em HTML, como sai do editor. */
   content: string | null;
+  /** Link do vídeo no YouTube. */
+  youtubeUrl: string | null;
 };
 
 /** O que o formulário envia para salvar. */
@@ -30,6 +32,7 @@ export type ComparisonInput = {
   slug: string;
   summary: string;
   content: string | null;
+  youtubeUrl: string;
   status: ComparisonStatus;
   productIds: string[];
 };
