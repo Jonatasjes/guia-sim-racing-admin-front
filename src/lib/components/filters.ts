@@ -47,4 +47,7 @@ export const COMPONENT_TYPE_GROUPS: { type: ComponentType; label: string }[] = [
   { type: "Shifter", label: "Câmbios" },
   { type: "Handbrake", label: "Freios de mão" },
   { type: "Accessory", label: "Acessórios" },
+  { type: "Cockpit", label: "Cockpits" },
+  { type: "Seat", label: "Bancos" },
+  { type: "MonitorStand", label: "Suportes de monitor" },
 ];

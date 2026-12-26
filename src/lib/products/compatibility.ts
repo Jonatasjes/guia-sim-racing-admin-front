@@ -9,6 +9,9 @@ export const COMPATIBILITY_RESULT_GROUPS: { type: ProductType; label: string }[]
   { type: "Shifter", label: "Câmbios" },
   { type: "Handbrake", label: "Freios de mão" },
   { type: "Accessory", label: "Acessórios" },
+  { type: "Cockpit", label: "Cockpits" },
+  { type: "Seat", label: "Bancos" },
+  { type: "MonitorStand", label: "Suportes de monitor" },
   { type: "Kit", label: "Kits" },
 ];
 

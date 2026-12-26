@@ -14,6 +14,9 @@ export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   Handbrake: "Freio de mão",
   Accessory: "Acessório",
   Kit: "Kit",
+  Cockpit: "Cockpit",
+  Seat: "Banco",
+  MonitorStand: "Suporte de monitor",
 };
 
 export const PLATFORM_LABELS: Record<Platform, string> = {
@@ -66,6 +69,9 @@ export const COMPONENT_TYPE_LABELS: Record<S["ComponentType"], string> = {
   Shifter: "Câmbio",
   Handbrake: "Freio de mão",
   Accessory: "Acessório",
+  Cockpit: "Cockpit",
+  Seat: "Banco",
+  MonitorStand: "Suporte de monitor",
 };
 
 export const CONNECTION_TYPE_LABELS: Record<S["ConnectionType"], string> = {
@@ -98,6 +104,16 @@ export const COMPATIBILITY_GROUP_LABELS: Record<S["CompatibilityType"], [source:
   HandbrakeToBase: ["Freios de mão", "Bases"],
   AdapterToBase: ["Adaptadores", "Bases"],
   AccessoryToBase: ["Acessórios", "Bases"],
+  BaseToCockpit: ["Bases", "Cockpits"],
+  PedalToCockpit: ["Pedais", "Cockpits"],
+  ShifterToCockpit: ["Câmbios", "Cockpits"],
+  HandbrakeToCockpit: ["Freios de mão", "Cockpits"],
+  SeatToCockpit: ["Bancos", "Cockpits"],
+  MonitorStandToCockpit: ["Suportes de monitor", "Cockpits"],
+  AccessoryToCockpit: ["Acessórios", "Cockpits"],
+  AccessoryToMonitorStand: ["Acessórios", "Suportes de monitor"],
+  AccessoryToSeat: ["Acessórios", "Bancos"],
+  AccessoryToPedal: ["Acessórios", "Pedais"],
 };
 
 export const DRIVE_TYPE_LABELS: Record<S["WheelBaseDriveType"], string> = {
@@ -186,4 +202,43 @@ export const ACCESSORY_TYPE_LABELS: Record<S["AccessoryType"], string> = {
   EmergencyStop: "Botão de emergência",
   PedalPlate: "Placa de pedais",
   Dashboard: "Painel",
+  ShifterMount: "Suporte de câmbio",
+  KeyboardMount: "Suporte de teclado",
+  HandbrakeMount: "Suporte de freio de mão",
+  SeatMount: "Suporte de banco",
+  PcConsoleTray: "Bandeja de PC/console",
+  ScreenExpansion: "Expansão de telas",
+  HeadsetWheelHolder: "Suporte de fone e volante",
+  CupPhoneHolder: "Porta-copo e celular",
+  CableOrganizer: "Porta-fios",
+  Deck: "Tablado",
+  Floor: "Assoalho",
+  PedalUpgrade: "Upgrade de pedal",
+  WheelBaseMount: "Suporte de base",
+  PhoneMount: "Suporte de celular",
+  ChairLock: "Trava de cadeira",
+  PedalBase: "Base de pedais",
+};
+
+export const COCKPIT_TYPE_LABELS: Record<S["CockpitType"], string> = {
+  WheelStand: "Suporte de volante",
+  Tubular: "Tubular",
+  AluminumProfile: "Perfil de alumínio",
+  SteelSheet: "Chapa de aço",
+};
+
+export const FRAME_MATERIAL_LABELS: Record<S["FrameMaterial"], string> = {
+  Steel: "Aço",
+  Aluminum: "Alumínio",
+  Iron: "Ferro",
+};
+
+export const SEAT_TYPE_LABELS: Record<S["SeatType"], string> = {
+  Reclining: "Reclinável",
+  Fixed: "Fixo",
+};
+
+export const MONITOR_MOUNT_STYLE_LABELS: Record<S["MonitorMountStyle"], string> = {
+  OnCockpit: "No cockpit",
+  FloorStanding: "De chão",
 };

@@ -15,7 +15,7 @@ export default function CatalogSpreadsheetPage() {
       <PageHeader
         breadcrumb={["Administração"]}
         title="Planilha do catálogo"
-        description="Exporte o catálogo atual para editar no Excel e importe a planilha de volta para atualizar. O arquivo precisa conter as abas WheelBases, SteeringWheels, Pedals, Shifters, Handbrakes, Accessories, Products, ProductComponents e Compatibility."
+        description="Exporte o catálogo atual para editar no Excel e importe a planilha de volta para atualizar. O arquivo precisa conter as abas WheelBases, SteeringWheels, Pedals, Shifters, Handbrakes, Accessories, Cockpits, Seats, MonitorStands, Products, ProductComponents e Compatibility."
         aside={
           <DownloadLink href="/admin/catalogo/exportar" title="Baixa o catálogo atual no formato desta planilha, para editar e importar de volta">
             Exportar planilha

@@ -11,20 +11,24 @@ import type {
 
 import {
   ACCESSORY_TYPE_LABELS,
+  COCKPIT_TYPE_LABELS,
   COMPATIBILITY_GROUP_LABELS,
   COMPONENT_TYPE_LABELS,
   CONNECTION_MODE_LABELS,
   CONNECTION_TYPE_LABELS,
   COOLING_LABELS,
   DRIVE_TYPE_LABELS,
+  FRAME_MATERIAL_LABELS,
   GRIP_LABELS,
   ITEM_TYPE_LABELS,
   MECHANISM_LABELS,
+  MONITOR_MOUNT_STYLE_LABELS,
   MOUNT_TYPE_LABELS,
   ORIENTATION_LABELS,
   PADDLE_SENSOR_LABELS,
   PEDAL_COMPOSITION_LABELS,
   PLATFORM_LABELS,
+  SEAT_TYPE_LABELS,
   SENSOR_LABELS,
   SHAPE_LABELS,
   SHIFTER_SENSOR_LABELS,
@@ -51,6 +55,12 @@ const fmt = {
     values?.length ? values.map((value) => labels[value]).join(", ") : NOT_INFORMED,
 };
 
+/** Medidas em cm; o que faltar aparece como "?". Sem nenhuma medida, "Não informado". */
+function dimensions(...values: (number | null | undefined)[]) {
+  if (values.every((value) => value == null)) return NOT_INFORMED;
+  return `${values.map((value) => (value == null ? "?" : decimal(value))).join(" x ")} cm`;
+}
+
 function toRef(ref: ApiComponentReference): ComponentRef {
   return {
     id: ref.id ?? "",
@@ -64,6 +74,7 @@ function toRef(ref: ApiComponentReference): ComponentRef {
 function specsOf(component: ApiComponentData): SpecItem[] {
   const items: [string, string][] = [];
   const { wheelBase: w, steeringWheel: s, pedal: p, shifter: sh, handbrake: h, accessory: a } = component;
+  const { cockpit: c, seat: st, monitorStand: m } = component;
 
   if (w) {
     items.push(
@@ -137,10 +148,49 @@ function specsOf(component: ApiComponentData): SpecItem[] {
 
   if (a) items.push(["Tipo de acessório", fmt.label(a.accessoryType, ACCESSORY_TYPE_LABELS)]);
 
-  items.push(
-    ["Conexão", fmt.list(component.connections, CONNECTION_TYPE_LABELS)],
-    ["Peso", fmt.number(component.weightKg, "kg")],
-  );
+  if (c) {
+    items.push(
+      ["Tipo", fmt.label(c.cockpitType, COCKPIT_TYPE_LABELS)],
+      ["Dobrável", fmt.bool(c.foldable)],
+      ["Material da estrutura", fmt.label(c.frameMaterial, FRAME_MATERIAL_LABELS)],
+      ["Perfil", fmt.text(c.profileSize)],
+      ["Torque máximo da base", fmt.number(c.maxTorqueNm, "Nm")],
+      ["Fixação da base", fmt.list(c.wheelBaseMounts, MOUNT_TYPE_LABELS)],
+      ["Banco incluso", fmt.bool(c.seatIncluded)],
+      ["Tipo de banco", fmt.label(c.seatType, SEAT_TYPE_LABELS)],
+      ["Suporte de câmbio", fmt.bool(c.includesShifterMount)],
+      ["Suporte de monitor", fmt.bool(c.includesMonitorMount)],
+      ["Peso máximo do usuário", fmt.number(c.maxUserWeightKg, "kg")],
+      ["Dimensões (C x L x A)", dimensions(c.lengthCm, c.widthCm, c.heightCm)],
+    );
+  }
+
+  if (st) {
+    items.push(
+      ["Tipo", fmt.label(st.seatType, SEAT_TYPE_LABELS)],
+      ["Revestimento", fmt.text(st.coverMaterial)],
+      ["Estrutura (concha)", fmt.text(st.shellMaterial)],
+      ["Fixação", fmt.list(st.mountTypes, MOUNT_TYPE_LABELS)],
+      ["Trilhos inclusos", fmt.bool(st.slidersIncluded)],
+      ["Largura do assento", fmt.number(st.seatWidthCm, "cm")],
+      ["Peso máximo do usuário", fmt.number(st.maxUserWeightKg, "kg")],
+    );
+  }
+
+  if (m) {
+    items.push(
+      ["Montagem", fmt.label(m.mountStyle, MONITOR_MOUNT_STYLE_LABELS)],
+      ["Monitores", fmt.int(m.monitorCount)],
+      ["Tela máxima", fmt.number(m.maxScreenSizeInch, "pol.")],
+      ["Carga por monitor", fmt.number(m.maxLoadPerMonitorKg, "kg")],
+      ["VESA", fmt.text(m.vesaPatterns)],
+      ["Altura ajustável", fmt.bool(m.adjustableHeight)],
+    );
+  }
+
+  // Cockpits, bancos e suportes de monitor não têm ligação elétrica.
+  if (!c && !st && !m) items.push(["Conexão", fmt.list(component.connections, CONNECTION_TYPE_LABELS)]);
+  items.push(["Peso", fmt.number(component.weightKg, "kg")]);
 
   return items.map(([label, value]) => ({ label, value }));
 }

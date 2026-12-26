@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Layers, Package, SlidersHorizontal } from "lucide-react";
+import { Armchair, Box, Car, Layers, Monitor, Package, SlidersHorizontal } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Tag } from "@/components/atoms";
@@ -18,6 +18,9 @@ const GROUP_ICONS: Record<ProductType, ReactNode> = {
   Handbrake: <SlidersHorizontal />,
   Accessory: <Box />,
   Kit: <Package />,
+  Cockpit: <Car />,
+  Seat: <Armchair />,
+  MonitorStand: <Monitor />,
 };
 
 type CompatibilityResultsProps = {
