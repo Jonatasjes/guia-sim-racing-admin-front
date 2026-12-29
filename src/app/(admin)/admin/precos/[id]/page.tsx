@@ -189,14 +189,21 @@ function PriceHistory({ history, listings, days }: { history: PriceSeries[]; lis
   const all: ChartSeries[] = history
     .toSorted((a, b) => order.indexOf(a.listingId) - order.indexOf(b.listingId))
     .map((item) => {
-      const repeated = (names.get(item.sellerName) ?? 0) + 1;
-      names.set(item.sellerName, repeated);
+      // Em marketplace, quem vende é o que diferencia um anúncio do outro: "Mercado Livre (Cellfy)".
+      const soldBy = item.points.at(-1)?.soldBy ?? null;
+      const name = formatSoldBy(item.sellerName, soldBy) ? `${item.sellerName} (${soldBy})` : item.sellerName;
+      // O número só entra se o mesmo vendedor tiver mais de um anúncio na loja.
+      const repeated = (names.get(name.toLowerCase()) ?? 0) + 1;
+      names.set(name.toLowerCase(), repeated);
       return {
         id: item.listingId,
-        label: repeated > 1 ? `${item.sellerName} (${repeated})` : item.sellerName,
+        label: repeated > 1 ? `${name} ${repeated}` : name,
         colorIndex: order.indexOf(item.listingId),
-        // Só o que precisa aparecer: o próprio site vendendo não é informação nova.
-        points: item.points.map((point) => ({ ...point, soldBy: formatSoldBy(item.sellerName, point.soldBy) })),
+        // O vendedor atual já está no nome; só aparece no preço quando era outro.
+        points: item.points.map((point) => ({
+          ...point,
+          soldBy: point.soldBy && point.soldBy.toLowerCase() !== soldBy?.toLowerCase() ? `vendido por ${point.soldBy}` : null,
+        })),
       };
     });
   const series = all.filter((item) => item.colorIndex >= 0 && item.colorIndex < MAX_SERIES);

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { Card, Skeleton } from "@/components/atoms";
+import { ButtonLink, Card, Skeleton } from "@/components/atoms";
 import { ErrorAlert, PageHeader, TableSkeleton } from "@/components/molecules";
 import { PriceFilters, PriceResults, PriceSummary, type PriceResultsProps } from "@/components/organisms";
+import { REVIEW_PATH } from "@/lib/prices/capture";
 import { parsePriceFilters, parsePricePagination, toPriceSearchParams } from "@/lib/prices/filters";
 import { getPrices, getPriceSummary, getSellers } from "@/lib/prices/queries";
 import type { PriceFilters as Filters } from "@/types/price";
@@ -22,6 +23,11 @@ export default function PricesPage({ searchParams }: PageProps<"/admin/precos">)
         breadcrumb={["Administração"]}
         title="Preços"
         description="O melhor preço à vista de cada produto e a média entre as lojas. Só contam anúncios ativos, em estoque, atualizados e sem suspeita."
+        aside={
+          <ButtonLink href={REVIEW_PATH} variant="secondary">
+            Conferir anúncios
+          </ButtonLink>
+        }
       />
       <Suspense fallback={<WorkspaceSkeleton />}>
         <PricesWorkspace searchParams={searchParams} />

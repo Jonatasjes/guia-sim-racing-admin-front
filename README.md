@@ -69,6 +69,15 @@ Regras:
 
 `/admin/precos` mostra o melhor preço e a média de cada produto; `/admin/precos/{id}` tem os anúncios, o lançamento de preço à mão e o histórico; `/admin/lojas` cadastra as lojas e os marketplaces (nestes, cada preço informa quem vende). As regras (melhor preço, média, desatualizado, suspeito) ficam na API.
 
+### Favorito "Salvar no Guia"
+
+`/admin/precos/conferir` lista os anúncios sem preço, com erro ou há 5 dias ou mais sem conferir. O botão "Configurar favorito" copia o código do favorito, que lê o anúncio aberto na loja (preço, parcelas e vendedor) e abre `/admin/precos/capturar` com os dados preenchidos. Se o anúncio já existe, a tela mostra o que mudou no preço à vista e no parcelamento; se não, cadastra. Nada é gravado sem confirmar.
+
+- O botão "Abrir" da lista põe o id do anúncio depois do `#` do link, e o favorito o devolve: numa página de catálogo, vários vendedores dividem o mesmo endereço. Sem ele e sem outra certeza, a tela pergunta qual é o anúncio.
+- A leitura é feita para o Mercado Livre. Em outras lojas o link sempre vem, e o preço só quando a página o declara.
+- O favorito guarda o endereço do admin em que foi copiado: ao publicar o admin, copie o código de novo.
+- Se a loja mudar a página e algum campo vier vazio, ajuste os seletores em `buildBookmarklet` (`src/lib/prices/capture.ts`) e copie o código de novo.
+
 ### Login
 
 O painel (`/`) e tudo em `/admin` exigem login, com o usuário criado direto no banco (veja a seção Autenticação do README da API).

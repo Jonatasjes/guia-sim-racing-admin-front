@@ -8,6 +8,7 @@ import { env } from "@/lib/config/env";
 import { toRow } from "@/lib/products/queries";
 import { formatImageLink } from "@/lib/utils/format-image-link";
 import type {
+  ActiveListing,
   ApiListing,
   ApiProductPricing,
   ListingRow,
@@ -150,6 +151,38 @@ export async function getProductPrices(productId: string): Promise<FoundResult<P
     console.error(`[getProductPrices] Falha ao chamar a API em ${env.apiUrl}`, error);
     return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
   }
+}
+
+/** Anúncios ativos de todas as lojas ativas, de todos os produtos. */
+export async function getActiveListings(): Promise<Result<ActiveListing[]>> {
+  try {
+    const { data, error } = await adminApi.GET("/api/v1/listings");
+    if (error || !data) return { status: "error", errors: getErrorMessages(error) };
+
+    return { status: "ok", data: data.map((item) => ({ ...toListing(item), productId: item.productId ?? "" })) };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(`[getActiveListings] Falha ao chamar a API em ${env.apiUrl}`, error);
+    return { status: "error", errors: [UNREACHABLE_API_MESSAGE] };
+  }
+}
+
+// Teto de segurança: 10 páginas de 100 produtos.
+const PRODUCT_NAMES_MAX_PAGES = 10;
+
+/** Nome de cada produto, pelo id: a lista de anúncios só traz o id. */
+export async function getProductNames(): Promise<Result<Map<string, string>>> {
+  const names = new Map<string, string>();
+
+  for (let page = 1; page <= PRODUCT_NAMES_MAX_PAGES; page++) {
+    const result = await getPrices({ search: "", productType: null, sellerId: null, situation: null }, page, 100);
+    if (result.status === "error") return result;
+
+    result.data.items.forEach(({ product }) => names.set(product.id, product.name));
+    if (result.data.items.length === 0 || page * result.data.pageSize >= result.data.totalCount) break;
+  }
+
+  return { status: "ok", data: names };
 }
 
 /** Histórico de preços do produto nos últimos dias, uma série por anúncio. */

@@ -27,9 +27,14 @@ export function formatSoldBy(sellerName: string, soldBy: string | null) {
   return `vendido por ${soldBy}`;
 }
 
+/** Quantos dias do calendário de Brasília se passaram desde a data. */
+export function daysSince(iso: string, now = new Date()) {
+  return Math.round((Date.parse(toDay(now)) - Date.parse(toDay(new Date(iso)))) / 86_400_000);
+}
+
 /** "Hoje", "Ontem" ou "Há 5 dias", contando dias do calendário de Brasília. */
 export function formatDaysAgo(iso: string, now = new Date()) {
-  const days = Math.round((Date.parse(toDay(now)) - Date.parse(toDay(new Date(iso)))) / 86_400_000);
+  const days = daysSince(iso, now);
   if (days <= 0) return "Hoje";
   return days === 1 ? "Ontem" : `Há ${days} dias`;
 }

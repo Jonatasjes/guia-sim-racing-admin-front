@@ -57,6 +57,9 @@ export type ListingRow = {
   } | null;
 };
 
+/** Anúncio ativo na lista de todos os produtos. */
+export type ActiveListing = ListingRow & { productId: string };
+
 export type ProductPrices = ProductPricing & { listings: ListingRow[] };
 
 export type PricePoint = { id: string; collectedAt: string; cashPrice: number; inStock: boolean; soldBy: string | null };
