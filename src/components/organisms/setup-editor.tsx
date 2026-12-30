@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { startTransition, useState, useTransition } from "react";
+import { startTransition, useState, useTransition, type ReactNode } from "react";
 
 import { deleteSetup } from "@/actions/delete-setup";
 import { saveSetup } from "@/actions/save-setup";
@@ -12,7 +12,7 @@ import { useUnsavedWarning } from "@/lib/hooks/use-unsaved-warning";
 import { PLATFORM_FILTER_VALUES, PLATFORM_LABELS, PRODUCT_TYPE_LABELS, SETUP_STATUS_LABELS } from "@/lib/products/labels";
 import { formatImageLink } from "@/lib/utils/format-image-link";
 import type { Platform, ProductRow } from "@/types/product";
-import type { SetupStatus } from "@/types/setup";
+import type { SetupOption, SetupStatus } from "@/types/setup";
 
 import { ProductPicker } from "./product-picker";
 import { RichTextEditor } from "./rich-text-editor";
@@ -21,6 +21,7 @@ import { RichTextEditor } from "./rich-text-editor";
 const TITLE_MAX_LENGTH = 200;
 const SUMMARY_MAX_LENGTH = 500;
 const SLUG_MAX_LENGTH = 150;
+const NOTE_MAX_LENGTH = 200;
 
 const LIST_HREF = "/admin/setups";
 
@@ -40,6 +41,7 @@ type SetupEditorProps = {
     status: SetupStatus;
     platforms: Platform[];
     products: ProductRow[];
+    options: SetupOption<ProductRow>[];
   };
   /** Chamado depois de criar, junto com a ida para a tela de edição. */
   onCreated?: () => void;
@@ -54,6 +56,7 @@ export function SetupEditor({ setupId, initial, onCreated }: SetupEditorProps) {
   const [content, setContent] = useState<string | null>(initial.content || null);
   const [platforms, setPlatforms] = useState(initial.platforms);
   const [products, setProducts] = useState(initial.products);
+  const [options, setOptions] = useState(initial.options);
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, startSaving] = useTransition();
@@ -74,12 +77,8 @@ export function SetupEditor({ setupId, initial, onCreated }: SetupEditorProps) {
   }
 
   const changeProducts = edit(setProducts);
-
-  function move(index: number, offset: number) {
-    const next = [...products];
-    [next[index], next[index + offset]] = [next[index + offset], next[index]];
-    changeProducts(next);
-  }
+  const changeOptions = edit(setOptions);
+  const usedIds = [...products, ...options.map((option) => option.product)].map((product) => product.id);
 
   function togglePlatform(platform: Platform) {
     edit(setPlatforms)(platforms.includes(platform) ? platforms.filter((item) => item !== platform) : [...platforms, platform]);
@@ -87,7 +86,16 @@ export function SetupEditor({ setupId, initial, onCreated }: SetupEditorProps) {
 
   function save(status: SetupStatus) {
     startSaving(async () => {
-      const result = await saveSetup(setupId, { title, slug, summary, content, status, platforms, productIds: products.map((product) => product.id) });
+      const result = await saveSetup(setupId, {
+        title,
+        slug,
+        summary,
+        content,
+        status,
+        platforms,
+        productIds: products.map((product) => product.id),
+        options: options.map(({ product, note }) => ({ productId: product.id, note })),
+      });
 
       if (result.status === "error") {
         setErrors(result.errors);
@@ -132,37 +140,63 @@ export function SetupEditor({ setupId, initial, onCreated }: SetupEditorProps) {
           {products.length > 0 && (
             <ol className="mb-2.5 grid gap-1.5">
               {products.map((product, index) => (
-                <li key={product.id} className="flex items-center gap-2.5 rounded-lg border border-line p-[7px]">
-                  <ProductThumbnail src={product.imageUrl && formatImageLink(product.imageUrl)} alt="" size={46} height={40} fit="contain" />
-                  <span className="min-w-0 flex-1">
-                    <b className="block text-sm font-semibold">{product.name}</b>
-                    <span className="block break-all font-mono text-xs text-muted">{product.sku}</span>
-                  </span>
-                  {!product.isActive && <Tag tone="warn">Desativado</Tag>}
-                  <Tag>{PRODUCT_TYPE_LABELS[product.productType]}</Tag>
-                  <span className="flex">
-                    <IconButton label={`Mover ${product.name} para cima`} disabled={index === 0} onClick={() => move(index, -1)}>
-                      <ArrowUp aria-hidden strokeWidth={1.75} />
-                    </IconButton>
-                    <IconButton label={`Mover ${product.name} para baixo`} disabled={index === products.length - 1} onClick={() => move(index, 1)}>
-                      <ArrowDown aria-hidden strokeWidth={1.75} />
-                    </IconButton>
-                    <IconButton label={`Remover ${product.name}`} onClick={() => changeProducts(products.filter((item) => item.id !== product.id))}>
-                      <X aria-hidden strokeWidth={1.75} />
-                    </IconButton>
-                  </span>
-                </li>
+                <ProductItem
+                  key={product.id}
+                  product={product}
+                  isFirst={index === 0}
+                  isLast={index === products.length - 1}
+                  onMove={(offset) => changeProducts(moved(products, index, offset))}
+                  onRemove={() => changeProducts(products.filter((item) => item.id !== product.id))}
+                />
               ))}
             </ol>
           )}
           <ProductPicker
             // A chave nova limpa a busca depois de cada produto adicionado.
-            key={products.length}
+            key={`${products.length}-${options.length}`}
             inputId="setup-product"
-            excludeIds={products.map((product) => product.id)}
+            excludeIds={usedIds}
             onSelect={(product) => changeProducts([...products, product])}
           />
           <p className={HINT}>A ordem da lista é a ordem no site. Um kit completo sozinho já vale como setup.</p>
+        </div>
+
+        <div>
+          <label htmlFor="setup-option" className={LABEL}>
+            Opcionais ({options.length})
+          </label>
+          {options.length > 0 && (
+            <ol className="mb-2.5 grid gap-1.5">
+              {options.map(({ product, note }, index) => (
+                <ProductItem
+                  key={product.id}
+                  product={product}
+                  isFirst={index === 0}
+                  isLast={index === options.length - 1}
+                  onMove={(offset) => changeOptions(moved(options, index, offset))}
+                  onRemove={() => changeOptions(options.filter((item) => item.product.id !== product.id))}
+                >
+                  <input
+                    aria-label={`Observação sobre ${product.name}`}
+                    value={note}
+                    maxLength={NOTE_MAX_LENGTH}
+                    onChange={(event) =>
+                      changeOptions(options.map((item) => (item.product.id === product.id ? { ...item, note: event.target.value } : item)))
+                    }
+                    placeholder="Quando vale a pena. Ex.: outra opção de cockpit, mais firme"
+                    className={`${FIELD} h-9`}
+                  />
+                </ProductItem>
+              ))}
+            </ol>
+          )}
+          <ProductPicker
+            key={`${products.length}-${options.length}`}
+            inputId="setup-option"
+            excludeIds={usedIds}
+            onSelect={(product) => changeOptions([...options, { product, note: "" }])}
+          />
+          <p className={HINT}>Outra opção para uma peça ou algo para comprar depois. Aparecem separados no site e não entram no total.</p>
         </div>
 
         <fieldset>
@@ -296,5 +330,51 @@ export function SetupEditor({ setupId, initial, onCreated }: SetupEditorProps) {
         )}
       </Dialog>
     </div>
+  );
+}
+
+/** A lista com o item uma posição acima (-1) ou abaixo (1). */
+function moved<T>(items: T[], index: number, offset: number): T[] {
+  const next = [...items];
+  [next[index], next[index + offset]] = [next[index + offset], next[index]];
+  return next;
+}
+
+type ProductItemProps = {
+  product: ProductRow;
+  isFirst: boolean;
+  isLast: boolean;
+  onMove: (offset: number) => void;
+  onRemove: () => void;
+  /** Campos embaixo do produto. */
+  children?: ReactNode;
+};
+
+/** Produto escolhido, com os botões de ordem e de remover. */
+function ProductItem({ product, isFirst, isLast, onMove, onRemove, children }: ProductItemProps) {
+  return (
+    <li className="grid gap-2 rounded-lg border border-line p-[7px]">
+      <div className="flex items-center gap-2.5">
+        <ProductThumbnail src={product.imageUrl && formatImageLink(product.imageUrl)} alt="" size={46} height={40} fit="contain" />
+        <span className="min-w-0 flex-1">
+          <b className="block text-sm font-semibold">{product.name}</b>
+          <span className="block break-all font-mono text-xs text-muted">{product.sku}</span>
+        </span>
+        {!product.isActive && <Tag tone="warn">Desativado</Tag>}
+        <Tag>{PRODUCT_TYPE_LABELS[product.productType]}</Tag>
+        <span className="flex">
+          <IconButton label={`Mover ${product.name} para cima`} disabled={isFirst} onClick={() => onMove(-1)}>
+            <ArrowUp aria-hidden strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label={`Mover ${product.name} para baixo`} disabled={isLast} onClick={() => onMove(1)}>
+            <ArrowDown aria-hidden strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label={`Remover ${product.name}`} onClick={onRemove}>
+            <X aria-hidden strokeWidth={1.75} />
+          </IconButton>
+        </span>
+      </div>
+      {children}
+    </li>
   );
 }

@@ -2688,7 +2688,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um setup.
-         * @description A ordem de productIds é a ordem de exibição. Sem slug, ele é gerado a partir do título. A plataforma só é
+         * @description A ordem de productIds é a ordem de exibição. Os opcionais (options) não entram no total. Sem slug, ele é gerado a partir do título. A plataforma só é
          *     obrigatória para publicar. Os avisos (issues) não impedem de salvar nem de publicar.
          */
         post: {
@@ -2787,7 +2787,7 @@ export interface paths {
             };
         };
         /**
-         * Substitui todos os dados do setup, incluindo a lista de produtos.
+         * Substitui todos os dados do setup, incluindo as listas de produtos e de opcionais.
          * @description Campos opcionais não enviados ficam vazios, e sem status o setup volta a ser rascunho. A exceção é o
          *     slug: sem ele, o atual é mantido, para não quebrar links já divulgados.
          */
@@ -3111,6 +3111,12 @@ export interface components {
             status?: components["schemas"]["SetupStatus"];
             platforms?: components["schemas"]["Platform"][] | null;
             productIds?: string[] | null;
+            options?: components["schemas"]["RequestSetupOptionJson"][] | null;
+        };
+        RequestSetupOptionJson: {
+            /** Format: uuid */
+            productId?: string;
+            note?: string | null;
         };
         RequestUpdateProductActiveJson: {
             isActive: boolean;
@@ -3722,8 +3728,13 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             products?: components["schemas"]["ResponseProductCardJson"][] | null;
+            options?: components["schemas"]["ResponseSetupOptionJson"][] | null;
             issues?: components["schemas"]["ResponseSetupIssueJson"][] | null;
             content?: string | null;
+        };
+        ResponseSetupOptionJson: {
+            product?: components["schemas"]["ResponseProductCardJson"];
+            note?: string | null;
         };
         ResponseSetupSummaryJson: {
             /** Format: uuid */
@@ -3739,6 +3750,7 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             products?: components["schemas"]["ResponseProductCardJson"][] | null;
+            options?: components["schemas"]["ResponseSetupOptionJson"][] | null;
             issues?: components["schemas"]["ResponseSetupIssueJson"][] | null;
         };
         ResponseShifterDetailsJson: {

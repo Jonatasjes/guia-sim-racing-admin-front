@@ -81,6 +81,7 @@ async function EditSetup({ params }: Pick<PageProps<"/admin/setups/[id]">, "para
           status: setup.status,
           platforms: setup.platforms,
           products: setup.products,
+          options: setup.options,
         }}
       />
     </>

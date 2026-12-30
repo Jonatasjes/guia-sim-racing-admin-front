@@ -40,6 +40,7 @@ export function SetupList({ setups }: { setups: SetupRow[] }) {
               <p className="mt-0.5 text-xs text-muted">
                 {setup.platforms.map((platform) => PLATFORM_LABELS[platform]).join(", ") || "Sem plataforma"} ·{" "}
                 {setup.products.length === 1 ? "1 produto" : `${setup.products.length} produtos`}
+                {setup.options.length > 0 && (setup.options.length === 1 ? " · 1 opcional" : ` · ${setup.options.length} opcionais`)}
               </p>
               {setup.isPending ? (
                 <p className="mt-1 text-xs text-warn">Fora do site: um produto foi excluído ou desativado. Ajuste a lista e salve.</p>

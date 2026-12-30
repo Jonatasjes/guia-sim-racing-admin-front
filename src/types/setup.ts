@@ -11,6 +11,9 @@ export type ApiSetupIssue = S["ResponseSetupIssueJson"];
 /** Produto do setup, com o melhor preço à vista. Null sem preço atual. */
 export type SetupProduct = ProductRow & { price: number | null; sellerName: string | null };
 
+/** Opcional do setup, com quando ele vale a pena. */
+export type SetupOption<P extends ProductRow = SetupProduct> = { product: P; note: string };
+
 /** Ponto a conferir, já em texto. Não impede de publicar. */
 export type SetupIssue = {
   message: string;
@@ -31,6 +34,8 @@ export type SetupRow = {
   totalPrice: number | null;
   updatedAt: string;
   products: SetupProduct[];
+  /** Não entram no total. */
+  options: SetupOption[];
   issues: SetupIssue[];
 };
 
@@ -48,6 +53,7 @@ export type SetupInput = {
   status: SetupStatus;
   platforms: Platform[];
   productIds: string[];
+  options: { productId: string; note: string }[];
 };
 
 export type SaveSetupState = { status: "success"; id: string } | { status: "error"; errors: string[] };

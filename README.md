@@ -71,7 +71,7 @@ Regras:
 
 ### Setups prontos
 
-`/admin/setups` lista os conjuntos prontos do site, com o total atual; `/admin/setups/novo` e `/admin/setups/{id}` criam e editam. Depois de salvar, a tela mostra o preço de cada produto e a conferência: peça que falta, compatibilidade não cadastrada, plataforma e preço. São avisos calculados pela API e não bloqueiam a publicação. Os textos deles ficam em `lib/setups/issues.ts`.
+`/admin/setups` lista os conjuntos prontos do site, com o total atual; `/admin/setups/novo` e `/admin/setups/{id}` criam e editam. Depois de salvar, a tela mostra o preço de cada produto e a conferência: peça que falta, compatibilidade não cadastrada, plataforma e preço. Os opcionais (outra opção de peça, algo para depois) têm lista própria, com uma observação, e ficam fora do total. Os avisos são calculados pela API e não bloqueiam a publicação. Os textos deles ficam em `lib/setups/issues.ts`.
 
 ### Favorito "Salvar no Guia"
 

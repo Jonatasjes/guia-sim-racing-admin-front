@@ -20,6 +20,7 @@ export async function saveSetup(id: string | null, input: SetupInput): Promise<S
     status: input.status,
     platforms: input.platforms,
     productIds: input.productIds,
+    options: input.options.map(({ productId, note }) => ({ productId, note: note.trim() || null })),
   };
 
   try {

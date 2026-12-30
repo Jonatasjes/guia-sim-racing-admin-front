@@ -6,17 +6,20 @@ import { adminApi } from "@/lib/api/admin-client";
 import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { env } from "@/lib/config/env";
 import { toRow } from "@/lib/products/queries";
-import type { ApiSetupSummary, SetupDetail, SetupRow } from "@/types/setup";
+import type { ApiSetupSummary, SetupDetail, SetupProduct, SetupRow } from "@/types/setup";
 
 import { toIssue } from "./issues";
 
+const toProduct = (product: NonNullable<ApiSetupSummary["products"]>[number]): SetupProduct => ({
+  ...toRow(product),
+  price: product.bestPrice?.cashPrice ?? null,
+  sellerName: product.bestPrice?.sellerName ?? null,
+});
+
 function toSetupRow(item: ApiSetupSummary): SetupRow {
-  const products = (item.products ?? []).map((product) => ({
-    ...toRow(product),
-    price: product.bestPrice?.cashPrice ?? null,
-    sellerName: product.bestPrice?.sellerName ?? null,
-  }));
-  const names = new Map(products.map((product) => [product.id, product.name]));
+  const products = (item.products ?? []).map(toProduct);
+  const options = (item.options ?? []).flatMap(({ product, note }) => (product ? [{ product: toProduct(product), note: note ?? "" }] : []));
+  const names = new Map([...products, ...options.map((option) => option.product)].map((product) => [product.id, product.name]));
 
   return {
     id: item.id ?? "",
@@ -29,6 +32,7 @@ function toSetupRow(item: ApiSetupSummary): SetupRow {
     totalPrice: item.totalPrice ?? null,
     updatedAt: item.updatedAt ?? "",
     products,
+    options,
     issues: (item.issues ?? []).map((issue) => toIssue(issue, names)),
   };
 }
