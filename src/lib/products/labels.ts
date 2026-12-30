@@ -1,6 +1,7 @@
 import type { components } from "@/lib/api/schema";
 import type { ComparisonStatus } from "@/types/comparison";
 import type { CatalogStatus, Platform, ProductType, TargetLevel, ProductVisibility } from "@/types/product";
+import type { SetupStatus } from "@/types/setup";
 
 type S = components["schemas"];
 
@@ -49,6 +50,11 @@ export const VISIBILITY_LABELS: Record<ProductVisibility, string> = {
 export const COMPARISON_STATUS_LABELS: Record<ComparisonStatus, string> = {
   Draft: "Rascunho",
   Published: "Publicada",
+};
+
+export const SETUP_STATUS_LABELS: Record<SetupStatus, string> = {
+  Draft: "Rascunho",
+  Published: "Publicado",
 };
 
 /** Opções de um filtro, na ordem em que aparecem na tela. */

@@ -2648,6 +2648,305 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista todos os setups prontos, do alterado mais recentemente para o mais antigo, com o preço atual.
+         * @description Sem paginação: são poucos, escolhidos à mão. No admin, inclui rascunhos e pendentes (isPending), com os
+         *     avisos (issues). Sem login, só vêm os que o site mostra.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSetupSummaryJson"][];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSetupSummaryJson"][];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSetupSummaryJson"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Cria um setup.
+         * @description A ordem de productIds é a ordem de exibição. Sem slug, ele é gerado a partir do título. A plataforma só é
+         *     obrigatória para publicar. Os avisos (issues) não impedem de salvar nem de publicar.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestSetupJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestSetupJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestSetupJson"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Busca um setup pelo id para edição no admin, publicado ou não. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do setup. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        /**
+         * Substitui todos os dados do setup, incluindo a lista de produtos.
+         * @description Campos opcionais não enviados ficam vazios, e sem status o setup volta a ser rascunho. A exceção é o
+         *     slug: sem ele, o atual é mantido, para não quebrar links já divulgados.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do setup. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json; ver=1.0": components["schemas"]["RequestSetupJson"];
+                    "text/json; ver=1.0": components["schemas"]["RequestSetupJson"];
+                    "application/*+json; ver=1.0": components["schemas"]["RequestSetupJson"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Exclui o setup. Os produtos continuam existindo. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Id do setup. */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setups/slug/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Busca um setup pelo slug para a página dele no site.
+         * @description Rascunhos e pendentes (com produto excluído ou desativado) respondem 404.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Idioma da resposta. Valores aceitos: pt-BR, en, es. */
+                    "Accept-Language"?: string;
+                };
+                path: {
+                    /** @description Endereço do setup (ex.: primeiro-direct-drive). */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseSetupJson"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "application/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                        "text/json; ver=1.0": components["schemas"]["ResponseErrorJson"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2803,6 +3102,15 @@ export interface components {
             websiteUrl?: string | null;
             type?: components["schemas"]["SellerType"];
             isActive?: boolean;
+        };
+        RequestSetupJson: {
+            title?: string | null;
+            slug?: string | null;
+            summary?: string | null;
+            content?: string | null;
+            status?: components["schemas"]["SetupStatus"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            productIds?: string[] | null;
         };
         RequestUpdateProductActiveJson: {
             isActive: boolean;
@@ -3392,6 +3700,47 @@ export interface components {
             /** Format: date-time */
             lastCollectedAt?: string | null;
         };
+        ResponseSetupIssueJson: {
+            type?: components["schemas"]["SetupIssueType"];
+            /** Format: uuid */
+            productId?: string | null;
+            componentType?: components["schemas"]["ComponentType"];
+            requiredName?: string | null;
+            platforms?: components["schemas"]["Platform"][] | null;
+        };
+        ResponseSetupJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string | null;
+            title?: string | null;
+            summary?: string | null;
+            status?: components["schemas"]["SetupStatus"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            isPending?: boolean;
+            /** Format: double */
+            totalPrice?: number | null;
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseProductCardJson"][] | null;
+            issues?: components["schemas"]["ResponseSetupIssueJson"][] | null;
+            content?: string | null;
+        };
+        ResponseSetupSummaryJson: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string | null;
+            title?: string | null;
+            summary?: string | null;
+            status?: components["schemas"]["SetupStatus"];
+            platforms?: components["schemas"]["Platform"][] | null;
+            isPending?: boolean;
+            /** Format: double */
+            totalPrice?: number | null;
+            /** Format: date-time */
+            updatedAt?: string;
+            products?: components["schemas"]["ResponseProductCardJson"][] | null;
+            issues?: components["schemas"]["ResponseSetupIssueJson"][] | null;
+        };
         ResponseShifterDetailsJson: {
             shifterType?: components["schemas"]["ShifterType"];
             hPatternGears?: string | null;
@@ -3443,6 +3792,10 @@ export interface components {
         SeatType: "Reclining" | "Fixed";
         /** @enum {string} */
         SellerType: "Store" | "Marketplace";
+        /** @enum {string} */
+        SetupIssueType: "MissingPart" | "NoPrice" | "NotCompatible" | "MissingRequired" | "PlatformNotSupported";
+        /** @enum {string} */
+        SetupStatus: "Draft" | "Published";
         /** @enum {string} */
         ShifterMechanism: "Spring" | "PlanetaryGear";
         /** @enum {string} */

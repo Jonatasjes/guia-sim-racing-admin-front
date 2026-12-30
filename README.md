@@ -69,6 +69,10 @@ Regras:
 
 `/admin/precos` mostra o melhor preço e a média de cada produto; `/admin/precos/{id}` tem os anúncios, o lançamento de preço à mão e o histórico; `/admin/lojas` cadastra as lojas e os marketplaces (nestes, cada preço informa quem vende). As regras (melhor preço, média, desatualizado, suspeito) ficam na API.
 
+### Setups prontos
+
+`/admin/setups` lista os conjuntos prontos do site, com o total atual; `/admin/setups/novo` e `/admin/setups/{id}` criam e editam. Depois de salvar, a tela mostra o preço de cada produto e a conferência: peça que falta, compatibilidade não cadastrada, plataforma e preço. São avisos calculados pela API e não bloqueiam a publicação. Os textos deles ficam em `lib/setups/issues.ts`.
+
 ### Favorito "Salvar no Guia"
 
 `/admin/precos/conferir` lista os anúncios sem preço, com erro ou há 5 dias ou mais sem conferir. O botão "Configurar favorito" copia o código do favorito, que lê o anúncio aberto na loja (preço, parcelas e vendedor) e abre `/admin/precos/capturar` com os dados preenchidos. Se o anúncio já existe, a tela mostra o que mudou no preço à vista e no parcelamento; se não, cadastra. Nada é gravado sem confirmar.
