@@ -28,6 +28,9 @@ export type ProductRow = {
   imageUrl: string | null;
 };
 
+/** Produto compatível, com o melhor preço à vista. Null quando não há anúncio válido no momento. */
+export type CompatibleProduct = ProductRow & { bestPrice: { cashPrice: number; sellerName: string; soldBy: string | null } | null };
+
 export type ProductPage = {
   page: number;
   pageSize: number;

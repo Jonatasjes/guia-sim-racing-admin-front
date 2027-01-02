@@ -7,7 +7,7 @@ import { getErrorMessages, UNREACHABLE_API_MESSAGE } from "@/lib/api/errors";
 import { getCatalogSummary } from "@/lib/catalog/queries";
 import { env } from "@/lib/config/env";
 import { sanitizeReviewHtml } from "@/lib/rich-text/sanitize";
-import type { ApiProductSummary, ProductFilters, ProductPage, ProductRow, ProductType } from "@/types/product";
+import type { ApiProductSummary, CompatibleProduct, ProductFilters, ProductPage, ProductRow, ProductType } from "@/types/product";
 import type { ProductDetail } from "@/types/product-detail";
 
 import { toProductDetail } from "./detail";
@@ -96,7 +96,7 @@ export async function getProduct(id: string): Promise<ProductResult> {
   }
 }
 
-export type CompatibleResult = { status: "ok"; data: ProductRow[] } | { status: "not-found" } | { status: "error"; errors: string[] };
+export type CompatibleResult = { status: "ok"; data: CompatibleProduct[] } | { status: "not-found" } | { status: "error"; errors: string[] };
 
 // Teto de segurança: 10 páginas de 100 produtos.
 const COMPATIBLE_MAX_PAGES = 10;
@@ -106,7 +106,7 @@ const COMPATIBLE_MAX_PAGES = 10;
  * que tenham alguma peça compatível. Percorre as páginas para mostrar todos de uma vez.
  */
 export async function getCompatibleProducts(id: string): Promise<CompatibleResult> {
-  const items: ProductRow[] = [];
+  const items: CompatibleProduct[] = [];
 
   try {
     for (let page = 1; page <= COMPATIBLE_MAX_PAGES; page++) {
@@ -118,7 +118,14 @@ export async function getCompatibleProducts(id: string): Promise<CompatibleResul
       if (response.status === 404) return { status: "not-found" };
       if (error || !data) return { status: "error", errors: getErrorMessages(error) };
 
-      items.push(...(data.items ?? []).map(toRow));
+      items.push(
+        ...(data.items ?? []).map((item) => ({
+          ...toRow(item),
+          bestPrice: item.bestPrice?.cashPrice
+            ? { cashPrice: item.bestPrice.cashPrice, sellerName: item.bestPrice.sellerName ?? "", soldBy: item.bestPrice.soldBy ?? null }
+            : null,
+        })),
+      );
       if (!data.items?.length || page * (data.pageSize ?? 100) >= (data.totalCount ?? 0)) break;
     }
 

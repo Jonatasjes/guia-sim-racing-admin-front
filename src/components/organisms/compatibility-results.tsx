@@ -5,10 +5,11 @@ import { useState, type ReactNode } from "react";
 
 import { Tag } from "@/components/atoms";
 import { ProductResultCard } from "@/components/molecules";
+import { formatPrice, formatSoldBy } from "@/lib/prices/format";
 import { COMPATIBILITY_RESULT_GROUPS, type CompatibilityLinks } from "@/lib/products/compatibility";
 import { CATALOG_STATUS_LABELS } from "@/lib/products/labels";
 import { formatImageLink } from "@/lib/utils/format-image-link";
-import type { ProductRow, ProductType } from "@/types/product";
+import type { CompatibleProduct, ProductType } from "@/types/product";
 
 const GROUP_ICONS: Record<ProductType, ReactNode> = {
   WheelBase: <Layers />,
@@ -25,7 +26,7 @@ const GROUP_ICONS: Record<ProductType, ReactNode> = {
 
 type CompatibilityResultsProps = {
   productName: string;
-  items: ProductRow[];
+  items: CompatibleProduct[];
   links: CompatibilityLinks;
 };
 
@@ -58,7 +59,7 @@ export function CompatibilityResults({ productName, items, links }: Compatibilit
         <h2 className="text-2xl font-[650] tracking-[-0.045em]">
           {items.length === 1 ? "1 produto compatível" : `${items.length} produtos compatíveis`} com {productName}
         </h2>
-        <p className="mt-[3px] text-xs text-muted">Resultados agrupados por tipo de produto.</p>
+        <p className="mt-[3px] text-xs text-muted">Resultados agrupados por tipo de produto, com o melhor preço à vista de cada um.</p>
       </div>
 
       <div aria-label="Filtrar por tipo" className="mb-[22px] mt-[15px] flex flex-wrap gap-[7px]">
@@ -88,6 +89,12 @@ export function CompatibilityResults({ productName, items, links }: Compatibilit
                   status={CATALOG_STATUS_LABELS[item.status]}
                   imageUrl={item.imageUrl && formatImageLink(item.imageUrl)}
                   detail={link ? `${link.modes.join(" / ")} · ${link.platforms.join(", ")}` : undefined}
+                  price={
+                    item.bestPrice && {
+                      value: formatPrice(item.bestPrice.cashPrice),
+                      store: [item.bestPrice.sellerName, formatSoldBy(item.bestPrice.sellerName, item.bestPrice.soldBy)].filter(Boolean).join(", "),
+                    }
+                  }
                 />
               );
             })}
