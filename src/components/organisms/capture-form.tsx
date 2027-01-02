@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, useTransition, type FormEvent } from "react";
 
+import { addOutOfStockListing } from "@/actions/add-out-of-stock-listing";
 import { addPrice } from "@/actions/add-price";
 import { importListings } from "@/actions/import-listings";
 import { listSoldBy } from "@/actions/list-sold-by";
@@ -23,7 +24,7 @@ type CaptureFormProps = {
   /** O anúncio, se já estiver cadastrado. */
   existing: { listing: ListingRow; product: ProductOption } | null;
   /** Anúncios da mesma página, para escolher quando não deu para saber qual é. */
-  samePage: { id: string; soldBy: string | null; cashPrice: number | null; href: string }[];
+  samePage: { id: string; label: string; cashPrice: number | null; href: string }[];
 };
 
 /** Confere o que o favorito leu e salva: atualiza o preço do anúncio ou cadastra um novo. */
@@ -129,6 +130,31 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
         });
       }
 
+      if (!inStock) {
+        const result = await addOutOfStockListing(
+          product.id,
+          { sellerId: seller.id, url: capture.url, affiliateUrl, sellerProductCode: "", isActive: true },
+          {
+            cashPrice,
+            installmentPrice: installmentTotal,
+            installmentCount,
+            shippingPrice: null,
+            inStock: false,
+            soldBy: seenSoldBy || null,
+            isInternational,
+            note: note.trim(),
+            collectedAt: null,
+          },
+        );
+        if (result.status === "error") return setErrors(result.errors);
+
+        return setSaved({
+          title: "Anúncio cadastrado como sem estoque",
+          description: `${product.name}: ${formatPrice(cashPrice)} em ${seller.name}. Ele só entra no melhor preço quando voltar ao estoque.`,
+          productId: product.id,
+        });
+      }
+
       const row = {
         line: 1,
         store: seller.name,
@@ -163,18 +189,23 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
         <TextLink href={capture.url} external className="mt-0.5 font-semibold">
           {capture.title || "Abrir anúncio"}
         </TextLink>
-        {capture.unavailable && <p className="mt-1.5 text-sm text-warn">A página diz que o anúncio está pausado ou finalizado.</p>}
+        {capture.unavailable && <p className="mt-1.5 text-sm text-warn">A página diz que o anúncio está indisponível ou sem estoque.</p>}
+        {capture.startingAt && (
+          <p className="mt-1.5 text-sm text-warn">
+            O preço é “a partir de” e muda com as peças escolhidas na loja. Confira se a escolha é a do seu produto: o link não guarda.
+          </p>
+        )}
         {!capture.cashPrice && !reuseLast && <p className="mt-1.5 text-sm text-warn">Não encontrei o preço na página. Digite abaixo.</p>}
       </div>
 
       {!existing && samePage.length > 0 && (
         <div className="col-span-full rounded-lg border border-warn/30 bg-warn-bg px-[15px] py-[13px]">
           <p className="text-sm font-semibold">Você já tem anúncio cadastrado nesta página. É um destes?</p>
-          <p className="mt-0.5 text-sm text-muted">Escolha para atualizar o preço dele, ou continue abaixo para cadastrar outro vendedor.</p>
+          <p className="mt-0.5 text-sm text-muted">Escolha para atualizar o preço dele, ou continue abaixo para cadastrar outro.</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {samePage.map((item) => (
               <ButtonLink key={item.id} href={item.href} variant="secondary">
-                {item.soldBy ?? "Sem vendedor"}
+                {item.label}
                 {item.cashPrice !== null && ` · ${formatPrice(item.cashPrice)}`}
               </ButtonLink>
             ))}
@@ -284,9 +315,8 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
         onChange={(event) => setNote(event.target.value)}
       />
       <Checkbox label={INTERNATIONAL_LABEL} className="w-fit" checked={isInternational} onChange={(event) => setIsInternational(event.target.checked)} />
-      {existing ? (
-        <Checkbox label="Em estoque" className="w-fit" checked={inStock} onChange={(event) => setInStock(event.target.checked)} />
-      ) : (
+      <Checkbox label="Em estoque" className="w-fit" checked={inStock} onChange={(event) => setInStock(event.target.checked)} />
+      {!existing && (
         <TextField
           label="Link de afiliado (opcional)"
           type="url"

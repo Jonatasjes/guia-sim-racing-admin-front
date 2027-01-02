@@ -6,7 +6,7 @@ import { ButtonLink, Card, Skeleton } from "@/components/atoms";
 import { PageHeader, RefreshButton, StatePanel } from "@/components/molecules";
 import { CaptureForm } from "@/components/organisms";
 import { CAPTURE_PATH, CHOSEN_PARAM, findListing, findSamePage, findSeller, parseCapture, REVIEW_PATH } from "@/lib/prices/capture";
-import { getActiveListings, getProductPrices, getSellers } from "@/lib/prices/queries";
+import { getActiveListings, getProductNames, getProductPrices, getSellers } from "@/lib/prices/queries";
 
 export const metadata: Metadata = {
   title: "Salvar anúncio",
@@ -46,7 +46,7 @@ async function CaptureWorkspace({ searchParams }: Pick<Props, "searchParams">) {
       <StatePanel
         icon={<Bookmark aria-hidden strokeWidth={1.75} />}
         title="Nenhum anúncio recebido"
-        description="Abra o anúncio na loja e clique no favorito “Salvar no Guia”."
+        description="Abra o anúncio na loja e clique no favorito dela."
         actions={
           <ButtonLink href={REVIEW_PATH} variant="secondary">
             Ver anúncios para conferir
@@ -71,6 +71,9 @@ async function CaptureWorkspace({ searchParams }: Pick<Props, "searchParams">) {
     return `${CAPTURE_PATH}?${query}`;
   };
   const samePage = listing ? [] : findSamePage(listings.data, capture.url);
+  // Em loja própria não há vendedor: o que diferencia os anúncios da mesma página é o produto do catálogo.
+  const productNames = samePage.some(({ price }) => !price?.soldBy) ? await getProductNames() : null;
+  const names = productNames?.status === "ok" ? productNames.data : null;
   const activeSellers = sellers.data.filter((seller) => seller.isActive);
 
   return (
@@ -82,7 +85,7 @@ async function CaptureWorkspace({ searchParams }: Pick<Props, "searchParams">) {
         sellers={activeSellers.map(({ id, name, type }) => ({ id, name, type }))}
         sellerId={findSeller(activeSellers, capture.url)?.id ?? null}
         existing={listing && prices?.status === "ok" ? { listing, product: { id: listing.productId, name: prices.data.product.name } } : null}
-        samePage={samePage.map(({ id, price }) => ({ id, soldBy: price?.soldBy ?? null, cashPrice: price?.cashPrice ?? null, href: chooseHref(id) }))}
+        samePage={samePage.map(({ id, productId, price }) => ({ id, label: price?.soldBy || names?.get(productId) || "Anúncio", cashPrice: price?.cashPrice ?? null, href: chooseHref(id) }))}
       />
     </Card>
   );

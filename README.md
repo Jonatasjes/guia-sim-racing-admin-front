@@ -73,14 +73,15 @@ Regras:
 
 `/admin/setups` lista os conjuntos prontos do site, com o total atual; `/admin/setups/novo` e `/admin/setups/{id}` criam e editam. Depois de salvar, a tela mostra o preço de cada produto e a conferência: peça que falta, compatibilidade não cadastrada, plataforma e preço. Os opcionais (outra opção de peça, algo para depois) têm lista própria, com uma observação, e ficam fora do total. Os avisos são calculados pela API e não bloqueiam a publicação. Os textos deles ficam em `lib/setups/issues.ts`.
 
-### Favorito "Salvar no Guia"
+### Favoritos para salvar preços
 
-`/admin/precos/conferir` lista os anúncios sem preço, com erro ou há 5 dias ou mais sem conferir. O botão "Configurar favorito" copia o código do favorito, que lê o anúncio aberto na loja (preço, parcelas e vendedor) e abre `/admin/precos/capturar` com os dados preenchidos. Se o anúncio já existe, a tela mostra o que mudou no preço à vista e no parcelamento; se não, cadastra. Nada é gravado sem confirmar.
+`/admin/precos/conferir` lista os anúncios sem preço, com erro ou há 5 dias ou mais sem conferir. O botão "Configurar favorito" copia o código do favorito da loja escolhida, que lê o anúncio aberto na loja (preço, parcelas e vendedor) e abre `/admin/precos/capturar` com os dados preenchidos. Se o anúncio já existe, a tela mostra o que mudou no preço à vista e no parcelamento; se não, cadastra. Nada é gravado sem confirmar.
 
 - O botão "Abrir" da lista põe o id do anúncio depois do `#` do link, e o favorito o devolve: numa página de catálogo, vários vendedores dividem o mesmo endereço. Sem ele e sem outra certeza, a tela pergunta qual é o anúncio.
-- A leitura é feita para o Mercado Livre. Em outras lojas o link sempre vem, e o preço só quando a página o declara.
+- Cada loja tem o seu favorito, em `STORE_BOOKMARKLETS` (`src/lib/prices/bookmarklets.ts`): Mercado Livre, Extreme SimRacing e Cellfy. Para uma loja nova, acrescente um item com a leitura da página dela.
+- Na Extreme, os cockpits têm preço "a partir de", que muda com as peças escolhidas sem mudar o link. Se dois produtos usam o mesmo link, a tela pergunta qual é.
 - O favorito guarda o endereço do admin em que foi copiado: ao publicar o admin, copie o código de novo.
-- Se a loja mudar a página e algum campo vier vazio, ajuste os seletores em `buildBookmarklet` (`src/lib/prices/capture.ts`) e copie o código de novo.
+- Se a loja mudar a página e algum campo vier vazio, ajuste a leitura da loja em `bookmarklets.ts` e copie o código de novo.
 
 ### Login
 

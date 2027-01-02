@@ -16,8 +16,10 @@ export type Capture = {
   installmentCount: string;
   installmentValue: string;
   soldBy: string;
-  /** A página diz que o anúncio está pausado ou finalizado. */
+  /** A página diz que o anúncio está pausado, finalizado ou sem estoque. */
   unavailable: boolean;
+  /** O preço é "a partir de" e muda com as opções escolhidas na página, sem mudar o link. */
+  startingAt: boolean;
   /** Anúncio que a pessoa abriu pela lista de conferência ou escolheu na tela. */
   listingId: string | null;
   /** Se ele foi escolhido na tela, e então vale mesmo que o link pareça de outro. */
@@ -55,6 +57,7 @@ export function parseCapture(get: (key: string) => string | undefined): Capture 
     installmentValue: text("parcela", 20),
     soldBy: text("vendedor", 100),
     unavailable: get("indisponivel") === "1",
+    startingAt: get("apartir") === "1",
     listingId: (chosen ?? LISTING_MARK.exec(raw)?.[1] ?? null)?.toLowerCase() ?? null,
     chosen: chosen !== null,
   };
@@ -104,7 +107,11 @@ export function findListing<T extends Matchable>(listings: T[], captured: Pick<C
 
   const target = new URL(captured.url);
   const url = new URL(opened.url);
-  if (!isMercadoLivre(target)) return byLink ?? (hostOf(url) === hostOf(target) ? opened : null);
+  if (!isMercadoLivre(target)) {
+    // O link é o mesmo em produtos montáveis (ex.: cockpit com e sem banco), então vale o que foi aberto.
+    const sameVariant = !variantOf(url) || !variantOf(target) || variantOf(url) === variantOf(target);
+    return hostOf(url) === hostOf(target) && sameVariant && (!byLink || pageOf(url) === pageOf(target)) ? opened : byLink;
+  }
 
   const from = mercadoLivreCodes(url);
   const to = mercadoLivreCodes(target);
@@ -116,10 +123,16 @@ export function findListing<T extends Matchable>(listings: T[], captured: Pick<C
   return opened;
 }
 
-/** Anúncios da mesma página de catálogo, que pode ter vários vendedores. */
+const pageOf = (url: URL) => hostOf(url) + url.pathname.replace(/\/$/, "");
+/** Variação do produto (tamanho, modelo) no link das lojas em Shopify. */
+const variantOf = (url: URL) => url.searchParams.get("variant");
+
+/** Anúncios da mesma página: de outros vendedores no catálogo do Mercado Livre, ou de outras versões do produto na loja. */
 export function findSamePage<T extends Matchable>(listings: T[], listingUrl: string): T[] {
   const target = new URL(listingUrl);
-  const catalog = isMercadoLivre(target) ? mercadoLivreCodes(target).catalog : null;
+  if (!isMercadoLivre(target)) return listings.filter(({ url }) => URL.canParse(url) && pageOf(new URL(url)) === pageOf(target));
+
+  const catalog = mercadoLivreCodes(target).catalog;
   if (!catalog) return [];
 
   return listings.filter(({ url }) => URL.canParse(url) && isMercadoLivre(new URL(url)) && mercadoLivreCodes(new URL(url)).catalog === catalog);
@@ -130,8 +143,10 @@ function findByLink<T extends Matchable>(listings: T[], captured: Pick<Capture, 
   const candidates = listings.flatMap((listing) => (URL.canParse(listing.url) ? [{ listing, url: new URL(listing.url) }] : []));
 
   if (!isMercadoLivre(target)) {
-    const address = (url: URL) => hostOf(url) + url.pathname.replace(/\/$/, "") + withoutTracking(url);
-    return candidates.find(({ url }) => address(url) === address(target))?.listing ?? null;
+    const address = (url: URL) => pageOf(url) + withoutTracking(url);
+    const same = candidates.filter(({ url }) => address(url) === address(target));
+    // Mais de um produto com o mesmo link: a tela pergunta qual é.
+    return same.length === 1 ? same[0].listing : null;
   }
 
   const codes = mercadoLivreCodes(target);
@@ -162,12 +177,21 @@ function withoutTracking(url: URL) {
     .join("");
 }
 
+/** Lojas com favorito, para reconhecer pelo nome quando o site não foi preenchido no cadastro. */
+const KNOWN_STORES = [
+  { site: "mercadolivre.com.br", name: /^mercado\s*livre$/i },
+  { site: "cockpitextremeracing.com.br", name: /^extreme\s*sim\s*racing$/i },
+  { site: "cellfy.com.br", name: /^cellfy$/i },
+];
+
 /** A loja cadastrada a que o link pertence, pelo site dela. */
 export function findSeller(sellers: SellerRow[], listingUrl: string): SellerRow | null {
   const url = new URL(listingUrl);
   const bySite = sellers.find((seller) => URL.canParse(seller.websiteUrl) && isSameSite(hostOf(url), hostOf(new URL(seller.websiteUrl))));
 
-  return bySite ?? (isMercadoLivre(url) ? (sellers.find((seller) => /^mercado\s*livre$/i.test(seller.name.trim())) ?? null) : null);
+  const known = KNOWN_STORES.find(({ site }) => isSameSite(hostOf(url), site));
+
+  return bySite ?? (known ? (sellers.find((seller) => known.name.test(seller.name.trim())) ?? null) : null);
 }
 
 /** Se o anúncio precisa ser conferido: sem preço, com erro, ou perto de ficar desatualizado. */
@@ -175,27 +199,4 @@ export function needsReview(listing: Pick<ActiveListing, "status" | "price">, no
   if (!listing.price || listing.status === "Outdated" || listing.status === "NoPrice") return true;
   // Por dia do calendário, como a tela mostra: preços do mesmo dia entram juntos na lista.
   return daysSince(listing.price.collectedAt, now) >= REVIEW_AFTER_DAYS;
-}
-
-/**
- * Código do favorito. Lê a página do anúncio que a pessoa abriu e leva os dados para o admin, onde ela
- * confere e salva; não grava nada sozinho. Precisa caber numa linha, sem "%", "#" nem comentários "//",
- * que o navegador interpreta como parte do endereço.
- */
-export function buildBookmarklet(adminOrigin: string) {
-  const code = [
-    "const q=s=>document.querySelector(s)",
-    "const t=s=>q(s)?.textContent.trim()||''",
-    "const v=e=>{const f=e?.querySelector('.andes-money-amount__fraction')?.textContent.trim();return f?f+','+(e.querySelector('.andes-money-amount__cents')?.textContent.trim()||'00'):''}",
-    "const sub=q('.ui-pdp-price__subtitles')",
-    "const n=(sub?.textContent||'').match(/(\\d+)\\s*x/i)",
-    "const p=n?v([...sub.querySelectorAll('.andes-money-amount')].pop()):''",
-    "const b=document.body.innerText",
-    "const s=b.match(/vendido por\\s+([^\\n]+)/i)",
-    "const d=new URLSearchParams({url:location.href,titulo:t('h1'),preco:q('meta[itemprop=price]')?.content||q('meta[property=\"product:price:amount\"]')?.content||v(q('.ui-pdp-price__second-line .andes-money-amount')),parcelas:p?n[1]:'',parcela:p,vendedor:t('.ui-pdp-seller__header__title')||(s?s[1].trim():'')||t('.ui-seller-data-header__title'),indisponivel:/an[uú]ncio (pausado|finalizado)/i.test(b)?'1':''})",
-    `const u='${adminOrigin}${CAPTURE_PATH}?'+d`,
-    "window.open(u,'_blank')||(location.href=u)",
-  ].join(";");
-
-  return `javascript:void(()=>{${code}})()`;
 }

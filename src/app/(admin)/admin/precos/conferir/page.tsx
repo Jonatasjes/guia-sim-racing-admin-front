@@ -20,7 +20,7 @@ export default function ReviewListingsPage() {
       <PageHeader
         breadcrumb={["Administração", "Preços"]}
         title="Conferir anúncios"
-        description={`Anúncios sem preço, com erro ou há ${REVIEW_AFTER_DAYS} dias ou mais sem conferir. Abra cada um e clique no favorito “Salvar no Guia” para atualizar.`}
+        description={`Anúncios sem preço, com erro ou há ${REVIEW_AFTER_DAYS} dias ou mais sem conferir. Abra cada um e clique no favorito da loja para atualizar.`}
         aside={<BookmarkletButton />}
       />
       <Card className="mt-[27px]">
