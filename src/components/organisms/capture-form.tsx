@@ -8,7 +8,7 @@ import { listSoldBy } from "@/actions/list-sold-by";
 import { Alert, Button, ButtonLink, Checkbox, Tag, TextLink } from "@/components/atoms";
 import { ErrorAlert, fieldClassName, SuggestField, TextField } from "@/components/molecules";
 import { REVIEW_PATH, type Capture } from "@/lib/prices/capture";
-import { formatDaysAgo, formatPrice, parsePrice } from "@/lib/prices/format";
+import { formatDaysAgo, formatPrice, INTERNATIONAL_LABEL, parsePrice } from "@/lib/prices/format";
 import type { ListingRow, SellerType } from "@/types/price";
 
 import { ProductPicker } from "./product-picker";
@@ -42,6 +42,8 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
   const [count, setCount] = useState(capture.installmentCount);
   const [affiliateUrl, setAffiliateUrl] = useState("");
   const [inStock, setInStock] = useState(!capture.unavailable);
+  // O favorito não lê isso na página, então começa com o que já estava salvo.
+  const [isInternational, setIsInternational] = useState(last?.isInternational ?? false);
   const [knownSellers, setKnownSellers] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState<{ title: string; description: string; productId: string } | null>(null);
@@ -93,7 +95,7 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
   const valid = Boolean(product && seller && cashPrice) && !installmentError && !countError && (!isMarketplace || soldBy.trim() !== "");
   const soldByChanged = Boolean(isMarketplace && last?.soldBy && soldBy.trim()) && last!.soldBy!.toLowerCase() !== soldBy.trim().toLowerCase();
   const changed = last !== null && cashPrice !== null && last.cashPrice !== cashPrice;
-  const changes = last && cashPrice !== null && !reuseLast ? listChanges(last, { cashPrice, installmentValue, installmentCount }) : [];
+  const changes = last && cashPrice !== null && !reuseLast ? listChanges(last, { cashPrice, installmentValue, installmentCount, isInternational }) : [];
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -110,6 +112,7 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
           shippingPrice: last?.shippingPrice ?? null,
           inStock,
           soldBy: seenSoldBy || null,
+          isInternational,
           collectedAt: null,
         });
         if (result.status === "error") return setErrors(result.errors);
@@ -133,6 +136,7 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
         cashPrice,
         installmentPrice: installmentTotal,
         installmentCount,
+        isInternational,
         skipped: null,
         errors: [],
       };
@@ -185,7 +189,7 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
           ) : reuseLast || cashPrice === null ? (
             <span className="text-sm text-muted">Último preço salvo: {formatPrice(last.cashPrice)}</span>
           ) : changes.length > 0 ? (
-            <Tag tone="warn">{changed ? "Preço mudou" : "Parcelamento mudou"}</Tag>
+            <Tag tone="warn">{changed ? "Preço mudou" : changes.every(({ label }) => label === INTERNATIONAL_LABEL) ? "Origem mudou" : "Parcelamento mudou"}</Tag>
           ) : (
             <Tag tone="success">Continua igual</Tag>
           )}
@@ -268,8 +272,9 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
       />
       <TextField label="Número de parcelas" inputMode="numeric" value={count} onChange={(event) => setCount(event.target.value)} error={countError} />
 
+      <Checkbox label={INTERNATIONAL_LABEL} className="w-fit" checked={isInternational} onChange={(event) => setIsInternational(event.target.checked)} />
       {existing ? (
-        <Checkbox label="Em estoque" className="col-span-full w-fit" checked={inStock} onChange={(event) => setInStock(event.target.checked)} />
+        <Checkbox label="Em estoque" className="w-fit" checked={inStock} onChange={(event) => setInStock(event.target.checked)} />
       ) : (
         <TextField
           label="Link de afiliado (opcional)"
@@ -295,19 +300,21 @@ export function CaptureForm({ capture, sellers, sellerId: detectedSellerId, exis
   );
 }
 
-type SeenPrice = { cashPrice: number; installmentValue: number | null; installmentCount: number | null };
+type SeenPrice = { cashPrice: number; installmentValue: number | null; installmentCount: number | null; isInternational: boolean };
 
 /** O que mudou no preço à vista e no parcelamento, com o valor de antes e o de agora. */
 function listChanges(last: NonNullable<ListingRow["price"]>, seen: SeenPrice) {
   // A API guarda o total parcelado; a tela mostra o valor de cada parcela.
   const lastValue = last.installmentPrice && last.installmentCount ? Math.round((last.installmentPrice / last.installmentCount) * 100) / 100 : null;
   const money = (value: number | null) => (value === null ? "não informado" : formatPrice(value));
+  const yesNo = (value: boolean) => (value ? "sim" : "não");
   const times = (value: number | null) => (value === null ? "não informado" : `${value}x`);
 
   return [
     { label: "À vista", before: money(last.cashPrice), after: money(seen.cashPrice) },
     { label: "Número de parcelas", before: times(last.installmentCount), after: times(seen.installmentCount) },
     { label: "Valor da parcela", before: money(lastValue), after: money(seen.installmentValue) },
+    { label: INTERNATIONAL_LABEL, before: yesNo(last.isInternational), after: yesNo(seen.isInternational) },
   ].filter(({ before, after }) => before !== after);
 }
 

@@ -3060,6 +3060,7 @@ export interface components {
             url?: string | null;
             affiliateUrl?: string | null;
             soldBy?: string | null;
+            isInternational?: boolean | null;
             /** Format: double */
             cashPrice?: number;
             /** Format: double */
@@ -3094,6 +3095,7 @@ export interface components {
             shippingPrice?: number | null;
             inStock?: boolean;
             soldBy?: string | null;
+            isInternational?: boolean | null;
             /** Format: date-time */
             collectedAt?: string | null;
         };
@@ -3146,6 +3148,7 @@ export interface components {
             sellerId?: string;
             sellerName?: string | null;
             soldBy?: string | null;
+            isInternational?: boolean;
             url?: string | null;
             affiliateUrl?: string | null;
             /** Format: double */
@@ -3491,6 +3494,7 @@ export interface components {
             shippingPrice?: number | null;
             inStock?: boolean;
             soldBy?: string | null;
+            isInternational?: boolean;
             isConfirmed?: boolean;
         };
         ResponsePriceSummaryJson: {

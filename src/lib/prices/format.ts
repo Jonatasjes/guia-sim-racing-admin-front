@@ -27,6 +27,8 @@ export function formatSoldBy(sellerName: string, soldBy: string | null) {
   return `vendido por ${soldBy}`;
 }
 
+export const INTERNATIONAL_LABEL = "Compra internacional";
+
 /** Quantos dias do calendário de Brasília se passaram desde a data. */
 export function daysSince(iso: string, now = new Date()) {
   return Math.round((Date.parse(toDay(now)) - Date.parse(toDay(new Date(iso)))) / 86_400_000);

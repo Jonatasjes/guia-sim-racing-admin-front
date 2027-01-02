@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button, Tag } from "@/components/atoms";
 import { EmptyState, Pagination, ProductThumbnail } from "@/components/molecules";
 import { PRICE_PAGE_SIZE_OPTIONS } from "@/lib/prices/filters";
-import { formatDate, formatPrice, formatSoldBy } from "@/lib/prices/format";
+import { formatDate, formatPrice, formatSoldBy, INTERNATIONAL_LABEL } from "@/lib/prices/format";
 import { usePriceFilters } from "@/lib/prices/use-price-filters";
 import { PRODUCT_TYPE_LABELS } from "@/lib/products/labels";
 import type { PricePage } from "@/types/price";
@@ -105,6 +105,7 @@ export function PriceResults(props: PriceResultsProps) {
                       <span className="block font-semibold">{formatPrice(pricing.bestPrice.cashPrice)}</span>
                       <span className="block text-xs text-muted">{pricing.bestPrice.sellerName}</span>
                       <SoldBy sellerName={pricing.bestPrice.sellerName} soldBy={pricing.bestPrice.soldBy} />
+                      {pricing.bestPrice.isInternational && <span className="block text-xs text-muted">{INTERNATIONAL_LABEL}</span>}
                     </>
                   ) : (
                     none

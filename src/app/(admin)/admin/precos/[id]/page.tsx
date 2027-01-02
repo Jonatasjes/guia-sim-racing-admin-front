@@ -7,7 +7,7 @@ import { ButtonLink, Card, Heading, Skeleton, TextLink } from "@/components/atom
 import { Breadcrumb, EmptyState, ErrorAlert, ProductThumbnail, RefreshButton, StatePanel, StatTile } from "@/components/molecules";
 import { ImportListingsButton, ListingButton, ListingTable, PriceHistoryChart, type ChartSeries } from "@/components/organisms";
 import { HISTORY_PERIODS, historyPeriodOf } from "@/lib/prices/filters";
-import { formatPrice, formatShipping, formatSoldBy } from "@/lib/prices/format";
+import { formatPrice, formatShipping, formatSoldBy, INTERNATIONAL_LABEL } from "@/lib/prices/format";
 import { getPriceHistory, getProductPrices, getSellers } from "@/lib/prices/queries";
 import { isUuid } from "@/lib/products/compatibility";
 import type { ListingRow, PriceSeries } from "@/types/price";
@@ -84,7 +84,12 @@ async function ProductPricesWorkspace({ params, searchParams }: Pick<Props, "par
   const activeSellers = sellers?.status === "ok" ? sellers.data.filter((seller) => seller.isActive).map(({ id, name }) => ({ id, name })) : [];
 
   const bestPriceHint = bestPrice
-    ? [bestPrice.sellerName, formatSoldBy(bestPrice.sellerName, bestPrice.soldBy), formatShipping(bestPrice.shippingPrice)]
+    ? [
+        bestPrice.sellerName,
+        formatSoldBy(bestPrice.sellerName, bestPrice.soldBy),
+        formatShipping(bestPrice.shippingPrice),
+        bestPrice.isInternational && INTERNATIONAL_LABEL,
+      ]
         .filter(Boolean)
         .join(" · ")
     : "Nenhum anúncio válido no momento";

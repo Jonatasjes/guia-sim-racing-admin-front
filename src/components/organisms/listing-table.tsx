@@ -7,7 +7,7 @@ import { confirmPrice } from "@/actions/confirm-price";
 import { saveListing } from "@/actions/save-listing";
 import { IconButton, Tag, TextLink } from "@/components/atoms";
 import { EmptyState, ErrorAlert } from "@/components/molecules";
-import { formatDate, formatPrice, formatShipping, formatSoldBy } from "@/lib/prices/format";
+import { formatDate, formatPrice, formatShipping, formatSoldBy, INTERNATIONAL_LABEL } from "@/lib/prices/format";
 import { LISTING_STATUS_LABELS, LISTING_STATUS_TONES } from "@/lib/prices/labels";
 import type { ListingRow, PriceActionState } from "@/types/price";
 
@@ -84,6 +84,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                       <>
                         <span className="block font-semibold">{formatPrice(price.cashPrice)}</span>
                         <span className="block text-xs text-muted">{formatShipping(price.shippingPrice)}</span>
+                        {price.isInternational && <span className="block text-xs text-muted">{INTERNATIONAL_LABEL}</span>}
                       </>
                     ) : (
                       <span className="text-muted">—</span>
@@ -132,6 +133,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                           sellerName={listing.sellerName}
                           isMarketplace={listing.sellerType === "Marketplace"}
                           lastSoldBy={price?.soldBy ?? null}
+                          lastIsInternational={price?.isInternational ?? false}
                         />
                       )}
                       <ListingButton productId={productId} productName={productName} sellers={sellers} listing={listing} />

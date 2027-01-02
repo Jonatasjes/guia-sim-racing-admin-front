@@ -25,6 +25,7 @@ export async function importListings(productId: string, rows: SheetRow[], dryRun
       cashPrice: row.cashPrice ?? 0,
       installmentPrice: row.installmentPrice,
       installmentCount: row.installmentCount,
+      isInternational: row.isInternational,
     })),
   };
 
