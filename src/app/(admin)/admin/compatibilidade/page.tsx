@@ -23,7 +23,7 @@ export default function CompatibilityPage({ searchParams }: PageProps<"/admin/co
       <PageHeader
         breadcrumb={["Administração"]}
         title="Teste de compatibilidade"
-        description="A compatibilidade é calculada pelas peças, nos dois sentidos. Um kit aparece quando alguma peça dele é compatível com uma peça do produto escolhido."
+        description="A compatibilidade é calculada pelas peças, nos dois sentidos. Um kit aparece quando alguma peça dele é compatível com uma peça do produto escolhido, menos se os dois já tiverem base."
       />
       <Suspense fallback={<Skeleton className="mt-6 h-[122px] rounded-xl" />}>
         <CompatibilityWorkspace searchParams={searchParams} />
