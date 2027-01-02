@@ -89,6 +89,7 @@ async function ProductPricesWorkspace({ params, searchParams }: Pick<Props, "par
         formatSoldBy(bestPrice.sellerName, bestPrice.soldBy),
         formatShipping(bestPrice.shippingPrice),
         bestPrice.isInternational && INTERNATIONAL_LABEL,
+        bestPrice.note,
       ]
         .filter(Boolean)
         .join(" · ")

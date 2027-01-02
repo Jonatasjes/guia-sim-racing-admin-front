@@ -14,6 +14,8 @@ export type BestPrice = {
   /** Quem vende no marketplace. Null em loja própria. */
   soldBy: string | null;
   isInternational: boolean;
+  /** Observação que aparece no site, como a cor. */
+  note: string | null;
   url: string;
   cashPrice: number;
   /** 0 é frete grátis; null é frete desconhecido. */
@@ -56,6 +58,8 @@ export type ListingRow = {
     /** Quem vende no marketplace. Null em loja própria. */
     soldBy: string | null;
     isInternational: boolean;
+    /** Observação que aparece no site, como a cor. */
+    note: string | null;
   } | null;
 };
 
@@ -110,6 +114,8 @@ export type PriceInput = {
   /** Obrigatório em marketplace; null em loja própria. */
   soldBy: string | null;
   isInternational: boolean;
+  /** Vazia deixa o preço sem observação. */
+  note: string;
   /** ISO com fuso; null é agora. */
   collectedAt: string | null;
 };
@@ -126,6 +132,8 @@ export type SheetRow = {
   installmentCount: number | null;
   /** Null mantém o que o anúncio já tem. */
   isInternational: boolean | null;
+  /** Null mantém a que o anúncio já tem; vazia apaga. */
+  note: string | null;
   /** Por que a linha fica de fora sem ser um erro (sem link ou sem preço). */
   skipped: string | null;
   errors: string[];

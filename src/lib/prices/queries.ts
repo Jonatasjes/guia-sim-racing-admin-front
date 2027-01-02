@@ -34,6 +34,7 @@ function toPricing(item: ApiProductPricing): ProductPricing {
           sellerName: item.bestPrice.sellerName ?? "",
           soldBy: item.bestPrice.soldBy ?? null,
           isInternational: item.bestPrice.isInternational ?? false,
+          note: item.bestPrice.note ?? null,
           url: item.bestPrice.url ?? "",
           cashPrice: item.bestPrice.cashPrice ?? 0,
           shippingPrice: item.bestPrice.shippingPrice ?? null,
@@ -69,6 +70,7 @@ function toListing(item: ApiListing): ListingRow {
           inStock: item.latestPrice.inStock ?? true,
           soldBy: item.latestPrice.soldBy ?? null,
           isInternational: item.latestPrice.isInternational ?? false,
+          note: item.latestPrice.note ?? null,
         }
       : null,
   };

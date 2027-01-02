@@ -106,6 +106,11 @@ export function PriceResults(props: PriceResultsProps) {
                       <span className="block text-xs text-muted">{pricing.bestPrice.sellerName}</span>
                       <SoldBy sellerName={pricing.bestPrice.sellerName} soldBy={pricing.bestPrice.soldBy} />
                       {pricing.bestPrice.isInternational && <span className="block text-xs text-muted">{INTERNATIONAL_LABEL}</span>}
+                      {pricing.bestPrice.note && (
+                        <span className="ml-auto block max-w-[180px] truncate text-xs text-muted" title={pricing.bestPrice.note}>
+                          {pricing.bestPrice.note}
+                        </span>
+                      )}
                     </>
                   ) : (
                     none

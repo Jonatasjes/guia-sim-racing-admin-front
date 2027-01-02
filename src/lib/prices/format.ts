@@ -29,6 +29,9 @@ export function formatSoldBy(sellerName: string, soldBy: string | null) {
 
 export const INTERNATIONAL_LABEL = "Compra internacional";
 
+/** O mesmo limite da API. */
+export const PRICE_NOTE_MAX_LENGTH = 200;
+
 /** Quantos dias do calendário de Brasília se passaram desde a data. */
 export function daysSince(iso: string, now = new Date()) {
   return Math.round((Date.parse(toDay(now)) - Date.parse(toDay(new Date(iso)))) / 86_400_000);

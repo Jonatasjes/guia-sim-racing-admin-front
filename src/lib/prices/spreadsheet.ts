@@ -65,8 +65,9 @@ function toRow(line: number, get: (column: Column) => Cell): SheetRow {
     // A planilha traz o valor da parcela; a API guarda o total. Conta em centavos para não errar na soma.
     installmentPrice: installment.value && count ? (Math.round(installment.value * 100) * count) / 100 : null,
     installmentCount: installment.value && count ? count : null,
-    // A planilha não tem essa coluna.
+    // A planilha não tem essas colunas.
     isInternational: null,
+    note: null,
   };
 
   if (!url) {

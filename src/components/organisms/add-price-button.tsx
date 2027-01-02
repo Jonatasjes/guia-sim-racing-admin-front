@@ -6,7 +6,7 @@ import { addPrice } from "@/actions/add-price";
 import { listSoldBy } from "@/actions/list-sold-by";
 import { Button, Checkbox } from "@/components/atoms";
 import { Dialog, ErrorAlert, SuggestField, TextField } from "@/components/molecules";
-import { formatPrice, INTERNATIONAL_LABEL, parsePrice, toDay } from "@/lib/prices/format";
+import { formatPrice, INTERNATIONAL_LABEL, parsePrice, PRICE_NOTE_MAX_LENGTH, toDay } from "@/lib/prices/format";
 
 type AddPriceButtonProps = {
   listingId: string;
@@ -18,6 +18,8 @@ type AddPriceButtonProps = {
   lastSoldBy: string | null;
   /** Se o último preço era de compra internacional, para já vir marcado. */
   lastIsInternational: boolean;
+  /** Observação do último preço, para já vir preenchida. */
+  lastNote: string | null;
 };
 
 /** "Lançar preço" com o diálogo para digitar o preço visto na loja. */
@@ -34,7 +36,7 @@ export function AddPriceButton(props: AddPriceButtonProps) {
   );
 }
 
-function AddPriceDialog({ listingId, sellerId, sellerName, isMarketplace, lastSoldBy, lastIsInternational, onClose }: AddPriceButtonProps & { onClose: () => void }) {
+function AddPriceDialog({ listingId, sellerId, sellerName, isMarketplace, lastSoldBy, lastIsInternational, lastNote, onClose }: AddPriceButtonProps & { onClose: () => void }) {
   const formId = useId();
   const [today] = useState(() => toDay(new Date()));
   const [cash, setCash] = useState("");
@@ -45,6 +47,7 @@ function AddPriceDialog({ listingId, sellerId, sellerName, isMarketplace, lastSo
   const [knownSellers, setKnownSellers] = useState<string[]>([]);
   const [inStock, setInStock] = useState(true);
   const [isInternational, setIsInternational] = useState(lastIsInternational);
+  const [note, setNote] = useState(lastNote ?? "");
   const [day, setDay] = useState(today);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, startSaving] = useTransition();
@@ -95,6 +98,7 @@ function AddPriceDialog({ listingId, sellerId, sellerName, isMarketplace, lastSo
         inStock,
         soldBy: isMarketplace ? soldBy.trim() : null,
         isInternational,
+        note: note.trim(),
         // Hoje vale a hora atual; num dia passado, meio-dia de Brasília.
         collectedAt: day === today ? null : `${day}T12:00:00-03:00`,
       });
@@ -179,6 +183,14 @@ function AddPriceDialog({ listingId, sellerId, sellerName, isMarketplace, lastSo
           value={day}
           onChange={(event) => setDay(event.target.value)}
           error={day > today ? "A data não pode estar no futuro." : null}
+        />
+        <TextField
+          label="Observação (opcional)"
+          hint="Aparece no site junto do preço. Ex.: a cor do produto."
+          className="col-span-full"
+          maxLength={PRICE_NOTE_MAX_LENGTH}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
         />
         <Checkbox label="Em estoque" className="w-fit" checked={inStock} onChange={(event) => setInStock(event.target.checked)} />
         <Checkbox label={INTERNATIONAL_LABEL} className="w-fit" checked={isInternational} onChange={(event) => setIsInternational(event.target.checked)} />

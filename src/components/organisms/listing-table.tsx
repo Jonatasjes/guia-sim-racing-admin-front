@@ -85,6 +85,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                         <span className="block font-semibold">{formatPrice(price.cashPrice)}</span>
                         <span className="block text-xs text-muted">{formatShipping(price.shippingPrice)}</span>
                         {price.isInternational && <span className="block text-xs text-muted">{INTERNATIONAL_LABEL}</span>}
+                        {price.note && <span className="ml-auto block max-w-[220px] whitespace-normal break-words text-xs text-muted">{price.note}</span>}
                       </>
                     ) : (
                       <span className="text-muted">—</span>
@@ -134,6 +135,7 @@ export function ListingTable({ productId, productName, listings, sellers }: List
                           isMarketplace={listing.sellerType === "Marketplace"}
                           lastSoldBy={price?.soldBy ?? null}
                           lastIsInternational={price?.isInternational ?? false}
+                          lastNote={price?.note ?? null}
                         />
                       )}
                       <ListingButton productId={productId} productName={productName} sellers={sellers} listing={listing} />
